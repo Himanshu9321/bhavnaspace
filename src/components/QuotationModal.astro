@@ -1,0 +1,791 @@
+---
+import { PROPERTY_TYPES, quoteConfig, site } from '../data/site';
+
+interface Props {
+  delaySeconds?: number;
+}
+
+const { delaySeconds = quoteConfig.delaySeconds } = Astro.props;
+---
+
+<div
+  class="quote-modal-backdrop"
+  id="quotation-modal"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="quote-modal-title"
+  aria-describedby="quote-modal-desc"
+  hidden
+>
+  <div class="quote-modal-card" id="quote-modal-dialog" role="document">
+    <button
+      type="button"
+      class="quote-modal-close"
+      id="quote-modal-close-btn"
+      aria-label="Close quotation dialog"
+      data-quote-close
+    >
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <line x1="18" y1="6" x2="6" y2="18"></line>
+        <line x1="6" y1="6" x2="18" y2="18"></line>
+      </svg>
+    </button>
+
+    <div class="quote-view" id="quote-form-view">
+      <div class="quote-modal-header">
+        <h2 id="quote-modal-title" class="quote-modal-title">Get a Free Quotation</h2>
+        <p id="quote-modal-desc" class="quote-modal-desc">
+          Tell us about your space and we'll get back to you shortly.
+        </p>
+      </div>
+
+      <form id="quote-form" class="quote-form" novalidate>
+        <div class="quote-honeypot" aria-hidden="true">
+          <label for="quote-website">Leave this empty</label>
+          <input type="text" id="quote-website" name="website" tabindex="-1" autocomplete="off" />
+        </div>
+
+        <div class="quote-form-group">
+          <label for="quote-name" class="quote-label">
+            Full Name <span class="quote-req">*</span>
+          </label>
+          <input
+            type="text"
+            id="quote-name"
+            name="name"
+            class="quote-input"
+            placeholder="Your full name"
+            required
+            maxlength="80"
+            autocomplete="name"
+            minlength="2"
+          />
+          <p class="quote-field-error" id="error-name" hidden></p>
+        </div>
+
+        <div class="quote-form-group">
+          <label for="quote-email" class="quote-label">
+            Email Address <span class="quote-req">*</span>
+          </label>
+          <input
+            type="email"
+            id="quote-email"
+            name="email"
+            class="quote-input"
+            placeholder="you@example.com"
+            required
+            maxlength="160"
+            autocomplete="email"
+            inputmode="email"
+          />
+          <p class="quote-field-error" id="error-email" hidden></p>
+        </div>
+
+        <div class="quote-form-group">
+          <label for="quote-location" class="quote-label">
+            Location (City) <span class="quote-req">*</span>
+          </label>
+          <input
+            type="text"
+            id="quote-location"
+            name="location"
+            class="quote-input"
+            placeholder="e.g. Mumbai, Thane, Kalyan"
+            required
+            maxlength="120"
+            autocomplete="address-level2"
+          />
+          <p class="quote-field-error" id="error-location" hidden></p>
+        </div>
+
+        <div class="quote-form-group">
+          <span class="quote-label" id="property-group-label">
+            Property Type <span class="quote-req">*</span>
+          </span>
+          <div class="quote-bhk-grid" role="radiogroup" aria-labelledby="property-group-label">
+            {PROPERTY_TYPES.map((type) => (
+              <label class="quote-bhk-pill">
+                <input type="radio" name="propertyType" value={type} required />
+                <span class="bhk-label">{type}</span>
+              </label>
+            ))}
+          </div>
+          <p class="quote-field-error" id="error-propertyType" hidden></p>
+        </div>
+
+        <div id="quote-form-status" class="quote-status" role="status" aria-live="polite" hidden></div>
+
+        <div class="quote-action-row">
+          <button type="submit" class="btn btn-quote-submit" id="quote-submit-btn">
+            <span class="quote-btn-text">Request Free Quotation</span>
+          </button>
+        </div>
+
+        <p class="quote-privacy-note">
+          Your details stay private. We reply from {site.email}.
+        </p>
+      </form>
+    </div>
+
+    <div class="quote-view quote-success-view" id="quote-success-view" hidden>
+      <div class="quote-success-badge" aria-hidden="true">
+        <svg class="quote-check" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <polyline class="quote-check-path" points="16 10 11 15 8 12"></polyline>
+        </svg>
+      </div>
+      <h3 class="quote-success-title">Thank you</h3>
+      <p class="quote-success-desc" id="quote-success-desc">
+        We've received your request and will get back to you shortly.
+      </p>
+      <button type="button" class="btn btn-quote-dismiss-final" data-quote-close>
+        Close
+      </button>
+    </div>
+  </div>
+</div>
+
+<script define:vars={{ delaySeconds, storageKey: quoteConfig.storageKey, sessionKey: quoteConfig.sessionKey, dismissDays: quoteConfig.dismissDays, allowedTypes: [...PROPERTY_TYPES] }}>
+  (() => {
+    const backdrop = document.getElementById('quotation-modal');
+    if (!backdrop) return;
+
+    const memoryStore = { dismissUntil: 0, session: null };
+    let previousFocus = null;
+    let submitting = false;
+    let timerId = null;
+    let isOpen = false;
+
+    const safeGet = (store, key) => {
+      try {
+        return store.getItem(key);
+      } catch {
+        return null;
+      }
+    };
+
+    const safeSet = (store, key, value) => {
+      try {
+        store.setItem(key, value);
+        return true;
+      } catch {
+        return false;
+      }
+    };
+
+    const readSession = () => {
+      if (memoryStore.session) return memoryStore.session;
+      const raw = safeGet(sessionStorage, sessionKey);
+      if (!raw) return null;
+      try {
+        return JSON.parse(raw);
+      } catch {
+        return null;
+      }
+    };
+
+    const writeSession = (data) => {
+      memoryStore.session = data;
+      safeSet(sessionStorage, sessionKey, JSON.stringify(data));
+    };
+
+    const isDismissed = () => {
+      const raw = safeGet(localStorage, storageKey);
+      if (raw) {
+        try {
+          const data = JSON.parse(raw);
+          if (data && typeof data.until === 'number' && Date.now() < data.until) return true;
+          if (data && data.until && Date.now() >= data.until) {
+            try { localStorage.removeItem(storageKey); } catch {}
+          }
+        } catch {
+          try { localStorage.removeItem(storageKey); } catch {}
+        }
+      }
+      if (memoryStore.dismissUntil && Date.now() < memoryStore.dismissUntil) return true;
+      return false;
+    };
+
+    const markDismissed = () => {
+      const until = Date.now() + dismissDays * 24 * 60 * 60 * 1000;
+      memoryStore.dismissUntil = until;
+      safeSet(localStorage, storageKey, JSON.stringify({ until }));
+    };
+
+    const markSessionShown = () => {
+      const current = readSession() || { startedAt: Date.now() };
+      writeSession({ ...current, shown: true });
+    };
+
+    const menuOpen = () => document.body.classList.contains('menu-open');
+
+    const getFocusable = () => {
+      return Array.from(
+        backdrop.querySelectorAll(
+          'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        )
+      ).filter((el) => !el.closest('.quote-honeypot') && el.offsetParent !== null);
+    };
+
+    const onKeyDown = (e) => {
+      if (!isOpen) return;
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        dismissModal();
+        return;
+      }
+      if (e.key !== 'Tab') return;
+      const focusable = getFocusable();
+      if (!focusable.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+
+    const showModal = () => {
+      if (isDismissed() || isOpen) return;
+      const session = readSession();
+      if (session?.shown && !new URLSearchParams(window.location.search).get('quote')) return;
+
+      if (menuOpen()) {
+        timerId = setTimeout(showModal, 2000);
+        return;
+      }
+
+      previousFocus = document.activeElement;
+      backdrop.hidden = false;
+      void backdrop.offsetWidth;
+      backdrop.classList.add('is-visible');
+      document.body.classList.add('modal-open');
+      isOpen = true;
+      markSessionShown();
+
+      document.addEventListener('keydown', onKeyDown);
+      const focusTarget =
+        backdrop.querySelector('#quote-name') ||
+        backdrop.querySelector('#quote-modal-close-btn');
+      setTimeout(() => focusTarget?.focus(), 40);
+    };
+
+    const dismissModal = () => {
+      if (!isOpen && backdrop.hidden) {
+        markDismissed();
+        markSessionShown();
+        return;
+      }
+      backdrop.classList.remove('is-visible');
+      isOpen = false;
+      document.removeEventListener('keydown', onKeyDown);
+      setTimeout(() => {
+        backdrop.hidden = true;
+        document.body.classList.remove('modal-open');
+        if (previousFocus && typeof previousFocus.focus === 'function') {
+          previousFocus.focus();
+        }
+      }, 320);
+      markDismissed();
+      markSessionShown();
+    };
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const forceOpen = urlParams.get('quote') === 'test' || urlParams.get('quote') === 'open';
+    const forceReset = urlParams.get('quote') === 'reset';
+
+    if (forceReset) {
+      try { localStorage.removeItem(storageKey); } catch {}
+      try { sessionStorage.removeItem(sessionKey); } catch {}
+      memoryStore.dismissUntil = 0;
+      memoryStore.session = null;
+    }
+
+    const existingSession = readSession();
+    if (!forceOpen && (isDismissed() || existingSession?.shown)) {
+      return;
+    }
+
+    const configuredDelay = typeof delaySeconds === 'number' && delaySeconds > 0 ? delaySeconds : 15;
+    let waitMs = forceOpen ? 300 : configuredDelay * 1000;
+
+    if (!forceOpen) {
+      if (existingSession?.startedAt) {
+        const elapsed = Date.now() - existingSession.startedAt;
+        waitMs = Math.max(0, configuredDelay * 1000 - elapsed);
+      } else {
+        writeSession({ startedAt: Date.now(), shown: false });
+      }
+    }
+
+    timerId = setTimeout(showModal, waitMs);
+
+    backdrop.querySelectorAll('[data-quote-close]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        if (timerId) clearTimeout(timerId);
+        dismissModal();
+      });
+    });
+
+    backdrop.addEventListener('click', (e) => {
+      if (e.target === backdrop) {
+        if (timerId) clearTimeout(timerId);
+        dismissModal();
+      }
+    });
+
+    const form = document.getElementById('quote-form');
+    const formView = document.getElementById('quote-form-view');
+    const successView = document.getElementById('quote-success-view');
+    const statusEl = document.getElementById('quote-form-status');
+    const submitBtn = document.getElementById('quote-submit-btn');
+    const submitText = submitBtn?.querySelector('.quote-btn-text');
+
+    const clearErrors = () => {
+      ['name', 'email', 'location', 'propertyType'].forEach((field) => {
+        const el = document.getElementById(`error-${field}`);
+        if (el) {
+          el.hidden = true;
+          el.textContent = '';
+        }
+        const input = document.getElementById(`quote-${field === 'propertyType' ? 'name' : field}`);
+        input?.classList.remove('has-error');
+      });
+      document.querySelectorAll('.quote-bhk-pill').forEach((p) => p.classList.remove('has-error'));
+      if (statusEl) {
+        statusEl.hidden = true;
+        statusEl.textContent = '';
+        statusEl.className = 'quote-status';
+      }
+    };
+
+    const showFieldError = (field, message) => {
+      const el = document.getElementById(`error-${field}`);
+      if (el) {
+        el.hidden = false;
+        el.textContent = message;
+      }
+      if (field === 'propertyType') {
+        document.querySelectorAll('.quote-bhk-pill').forEach((p) => p.classList.add('has-error'));
+      } else {
+        document.getElementById(`quote-${field}`)?.classList.add('has-error');
+        document.getElementById(`quote-${field}`)?.focus();
+      }
+    };
+
+    form?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (submitting) return;
+
+      clearErrors();
+      const formData = new FormData(form);
+      const name = String(formData.get('name') || '').trim();
+      const email = String(formData.get('email') || '').trim();
+      const location = String(formData.get('location') || '').trim();
+      const propertyType = String(formData.get('propertyType') || '').trim();
+      const website = String(formData.get('website') || '').trim();
+
+      let valid = true;
+      if (!name || name.length < 2) {
+        showFieldError('name', 'Please enter your full name.');
+        valid = false;
+      }
+      if (!email || !/^\S+@\S+\.\S+$/.test(email)) {
+        showFieldError('email', 'Please enter a valid email address.');
+        valid = false;
+      }
+      if (!location || location.length < 2) {
+        showFieldError('location', 'Please enter your city or location.');
+        valid = false;
+      }
+      if (!propertyType || !allowedTypes.includes(propertyType)) {
+        showFieldError('propertyType', 'Please select a property type.');
+        valid = false;
+      }
+      if (!valid) return;
+
+      submitting = true;
+      if (submitBtn && submitText) {
+        submitBtn.disabled = true;
+        submitText.textContent = 'Sending…';
+      }
+
+      try {
+        const res = await fetch('/api/quote', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, email, location, propertyType, website }),
+        });
+        const data = await res.json().catch(() => ({}));
+
+        if (res.status === 429) {
+          throw new Error(data.error || 'Too many requests. Please try again shortly.');
+        }
+        if (!res.ok) {
+          throw new Error(data.error || 'Unable to submit right now. Please try again.');
+        }
+
+        markDismissed();
+        if (formView && successView) {
+          formView.hidden = true;
+          successView.hidden = false;
+          successView.classList.add('is-shown');
+          const descEl = document.getElementById('quote-success-desc');
+          if (descEl) {
+            descEl.textContent = `Thank you, ${name}. We've received your ${propertyType} enquiry for ${location} and will reply to ${email} shortly.`;
+          }
+          backdrop.querySelector('[data-quote-close]')?.focus();
+        }
+      } catch (err) {
+        if (statusEl) {
+          statusEl.hidden = false;
+          statusEl.textContent = err?.message || 'Something went wrong. Please try again.';
+          statusEl.className = 'quote-status quote-status-error';
+        }
+        if (submitBtn && submitText) {
+          submitBtn.disabled = false;
+          submitText.textContent = 'Request Free Quotation';
+        }
+        submitting = false;
+      }
+    });
+  })();
+</script>
+
+<style>
+  .quote-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 100000;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 0;
+    padding-bottom: env(safe-area-inset-bottom, 0);
+    background-color: rgba(30, 29, 26, 0.55);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .quote-modal-backdrop.is-visible {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .quote-modal-card {
+    position: relative;
+    width: 100%;
+    max-width: 520px;
+    max-height: 90vh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    background-color: var(--color-background, #FCF9EA);
+    border: 1px solid var(--color-border, #E3DCC4);
+    border-radius: var(--radius) var(--radius) 0 0;
+    padding: clamp(1.5rem, 5vw, 2.5rem);
+    padding-bottom: max(1.5rem, env(safe-area-inset-bottom));
+    box-shadow: 0 24px 64px -12px rgba(25, 23, 18, 0.35);
+    transform: translateY(24px) scale(0.98);
+    transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .quote-modal-backdrop.is-visible .quote-modal-card {
+    transform: translateY(0) scale(1);
+  }
+
+  @media (min-width: 640px) {
+    .quote-modal-backdrop {
+      align-items: center;
+      padding: clamp(1rem, 3vw, 2.5rem);
+    }
+
+    .quote-modal-card {
+      border-radius: var(--radius);
+      max-height: min(90vh, 720px);
+    }
+  }
+
+  .quote-modal-close {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    border: none;
+    background: transparent;
+    color: var(--color-text-muted);
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: color 0.25s ease, background 0.25s ease;
+  }
+
+  .quote-modal-close:hover,
+  .quote-modal-close:focus-visible {
+    color: var(--color-text);
+    background: var(--color-surface-soft);
+    outline: none;
+  }
+
+  .quote-modal-title {
+    margin: 0 0 0.5rem;
+    font-family: var(--font-heading);
+    font-size: clamp(1.75rem, 4vw, 2.25rem);
+    font-weight: 400;
+    color: var(--color-text);
+    letter-spacing: -0.02em;
+    padding-right: 2.5rem;
+  }
+
+  .quote-modal-desc {
+    margin: 0 0 1.5rem;
+    color: var(--color-text-muted);
+    font-size: 0.95rem;
+    line-height: 1.55;
+  }
+
+  .quote-honeypot {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  .quote-form-group {
+    margin-bottom: 1.15rem;
+  }
+
+  .quote-label {
+    display: block;
+    margin-bottom: 0.45rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+
+  .quote-req {
+    color: var(--color-primary-text);
+  }
+
+  .quote-input {
+    width: 100%;
+    min-height: 48px;
+    padding: 0.75rem 0;
+    border: none;
+    border-bottom: 1px solid var(--color-border);
+    border-radius: 0;
+    background: transparent;
+    color: var(--color-text);
+    font-size: 16px;
+    line-height: 1.4;
+    transition: border-color 0.3s ease;
+  }
+
+  .quote-input:focus {
+    outline: none;
+    border-bottom-color: var(--color-primary);
+  }
+
+  .quote-input.has-error {
+    border-bottom-color: #a35a3a;
+  }
+
+  .quote-field-error {
+    margin: 0.4rem 0 0;
+    font-size: 0.8125rem;
+    color: #8a4528;
+  }
+
+  .quote-bhk-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.6rem;
+  }
+
+  @media (min-width: 480px) {
+    .quote-bhk-grid {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+
+  .quote-bhk-pill {
+    position: relative;
+    cursor: pointer;
+  }
+
+  .quote-bhk-pill input {
+    position: absolute;
+    opacity: 0;
+    inset: 0;
+    cursor: pointer;
+  }
+
+  .bhk-label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0.5rem 0.4rem;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    background: var(--color-white, #fff);
+    color: var(--color-text);
+    font-size: 0.875rem;
+    font-weight: 500;
+    transition: border-color 0.3s ease, background 0.3s ease, color 0.3s ease, transform 0.25s ease;
+  }
+
+  .quote-bhk-pill input:checked + .bhk-label {
+    border-color: var(--color-primary);
+    background: rgba(219, 149, 88, 0.12);
+    color: var(--color-primary-text);
+    transform: scale(1.02);
+  }
+
+  .quote-bhk-pill input:focus-visible + .bhk-label {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  .quote-bhk-pill.has-error .bhk-label {
+    border-color: #a35a3a;
+  }
+
+  .quote-action-row {
+    margin-top: 1.5rem;
+  }
+
+  .btn-quote-submit {
+    width: 100%;
+    min-height: 48px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.85rem 1.25rem;
+    background: var(--color-primary);
+    color: var(--color-text);
+    border: 1px solid var(--color-primary);
+    border-radius: var(--radius);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.25s ease, transform 0.25s ease;
+  }
+
+  .btn-quote-submit:hover:not(:disabled) {
+    background: var(--color-primary-hover);
+    transform: translateY(-1px);
+  }
+
+  .btn-quote-submit:disabled {
+    opacity: 0.7;
+    cursor: wait;
+  }
+
+  .quote-privacy-note {
+    margin: 0.85rem 0 0;
+    font-size: 0.75rem;
+    color: var(--color-text-muted);
+    text-align: center;
+  }
+
+  .quote-status {
+    margin-top: 0.75rem;
+    font-size: 0.875rem;
+  }
+
+  .quote-status-error {
+    color: #8a4528;
+  }
+
+  .quote-success-view {
+    text-align: center;
+    padding: 1rem 0 0.5rem;
+  }
+
+  .quote-success-view.is-shown {
+    animation: quoteFadeIn 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .quote-success-badge {
+    color: var(--color-primary);
+    margin-bottom: 1rem;
+  }
+
+  .quote-check-path {
+    stroke-dasharray: 24;
+    stroke-dashoffset: 24;
+  }
+
+  .quote-success-view.is-shown .quote-check-path {
+    animation: drawCheck 0.6s 0.15s ease forwards;
+  }
+
+  .quote-success-title {
+    margin: 0 0 0.5rem;
+    font-family: var(--font-heading);
+    font-size: 1.75rem;
+    font-weight: 400;
+  }
+
+  .quote-success-desc {
+    margin: 0 0 1.5rem;
+    color: var(--color-text-muted);
+    font-size: 0.95rem;
+    line-height: 1.55;
+  }
+
+  .btn-quote-dismiss-final {
+    min-height: 44px;
+    padding: 0.7rem 1.5rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--color-text);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+
+  .btn-quote-dismiss-final:hover {
+    border-color: var(--color-primary);
+    color: var(--color-primary-text);
+  }
+
+  @keyframes quoteFadeIn {
+    from { opacity: 0; transform: scale(0.97); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  @keyframes drawCheck {
+    to { stroke-dashoffset: 0; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .quote-modal-backdrop,
+    .quote-modal-card,
+    .quote-success-view.is-shown,
+    .quote-check-path {
+      transition: none;
+      animation: none;
+    }
+    .quote-check-path {
+      stroke-dashoffset: 0;
+    }
+  }
+</style>

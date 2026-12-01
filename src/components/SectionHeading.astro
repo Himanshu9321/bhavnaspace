@@ -1,0 +1,43 @@
+---
+interface Props {
+  eyebrow?: string;
+  title: string;
+  titleHtml?: string;
+  id?: string;
+  lead?: string;
+  align?: 'left' | 'center';
+}
+
+const { eyebrow, title, titleHtml, id, lead, align = 'left' } = Astro.props;
+---
+
+<header class:list={['section-heading', `section-heading--${align}`, 'reveal-up']}>
+  {eyebrow && <span class="eyebrow">{eyebrow}</span>}
+  <h2 id={id} class="section-heading-editorial" set:html={titleHtml ?? title} />
+  {lead && <p class="section-heading-lead">{lead}</p>}
+</header>
+
+<style>
+  .section-heading {
+    margin-bottom: clamp(1.75rem, 4vw, 2.75rem);
+  }
+
+  .section-heading--center {
+    text-align: center;
+    max-width: 40rem;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .section-heading-lead {
+    margin: 1rem 0 0;
+    color: var(--color-text-muted);
+    font-size: var(--text-base);
+    max-width: 36rem;
+  }
+
+  .section-heading--center .section-heading-lead {
+    margin-left: auto;
+    margin-right: auto;
+  }
+</style>

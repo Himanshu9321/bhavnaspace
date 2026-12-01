@@ -1,0 +1,59 @@
+---
+import type { Testimonial as TestimonialType } from '../data/testimonials';
+
+interface Props {
+  item: TestimonialType;
+  index?: number;
+}
+
+const { item, index = 0 } = Astro.props;
+---
+
+<figure class="testimonial-card reveal-up stagger-child" style={`--stagger: ${index};`}>
+  <blockquote class="testimonial-quote">
+    <p>“{item.quote}”</p>
+  </blockquote>
+  <figcaption class="testimonial-meta">
+    <span class="testimonial-name">{item.name}</span>
+    {item.detail && <span class="testimonial-detail">{item.detail}</span>}
+  </figcaption>
+</figure>
+
+<style>
+  .testimonial-card {
+    padding: 1.5rem 0;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .testimonial-quote {
+    margin: 0 0 1rem;
+  }
+
+  .testimonial-quote p {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: clamp(1.25rem, 2.8vw, 1.65rem);
+    font-weight: 400;
+    font-style: italic;
+    line-height: 1.45;
+    color: var(--color-text);
+  }
+
+  .testimonial-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  .testimonial-name {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .testimonial-detail {
+    font-size: 0.875rem;
+    color: var(--color-text-muted);
+  }
+</style>

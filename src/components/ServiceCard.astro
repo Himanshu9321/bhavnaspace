@@ -1,0 +1,95 @@
+---
+import type { Service } from '../data/services';
+
+interface Props {
+  service: Service;
+  index?: number;
+}
+
+const { service, index = 0 } = Astro.props;
+---
+
+<article class="service-card reveal-up stagger-child" style={`--stagger: ${index};`}>
+  <span class="service-card-num">{service.number}</span>
+  <div class="service-card-body">
+    <h3 class="service-card-title">{service.title}</h3>
+    <p class="service-card-desc">{service.description}</p>
+    <span class="service-card-tag">{service.tag}</span>
+  </div>
+  <a class="service-card-link" href={service.href} aria-label={`Learn more about ${service.title}`}>
+    <span aria-hidden="true">&rarr;</span>
+  </a>
+</article>
+
+<style>
+  .service-card {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 1rem 1.25rem;
+    align-items: start;
+    padding: 1.35rem 0;
+    border-bottom: 1px solid var(--color-border);
+    transition: transform 0.45s var(--ease-editorial), opacity 0.45s ease;
+  }
+
+  .service-card:hover {
+    transform: translateX(4px);
+  }
+
+  .service-card-num {
+    font-family: var(--font-heading);
+    font-size: 1.25rem;
+    color: var(--color-primary-text);
+    min-width: 2rem;
+  }
+
+  .service-card-title {
+    margin: 0 0 0.4rem;
+    font-family: var(--font-heading);
+    font-size: clamp(1.25rem, 2.5vw, 1.6rem);
+    font-weight: 400;
+    letter-spacing: -0.02em;
+  }
+
+  .service-card-desc {
+    margin: 0 0 0.65rem;
+    color: var(--color-text-muted);
+    font-size: 0.95rem;
+    line-height: 1.6;
+  }
+
+  .service-card-tag {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-secondary-text);
+  }
+
+  .service-card-link {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    color: var(--color-text);
+    transition: border-color 0.3s ease, color 0.3s ease, background 0.3s ease;
+  }
+
+  .service-card:hover .service-card-link {
+    border-color: var(--color-primary);
+    color: var(--color-primary-text);
+    background: rgba(219, 149, 88, 0.08);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .service-card {
+      transition: none;
+    }
+    .service-card:hover {
+      transform: none;
+    }
+  }
+</style>

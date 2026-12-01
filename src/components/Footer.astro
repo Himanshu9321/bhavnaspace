@@ -1,450 +1,180 @@
 ---
 import { nav, site, whatsappUrl as buildWhatsApp, whatsappMessages } from '../data/site';
 
-const currentYear = new Date().getFullYear();
+const year = new Date().getFullYear();
 const whatsappUrl = buildWhatsApp(whatsappMessages.general);
 ---
 
-<footer class="site-footer" id="site-footer" aria-label="Footer">
-  <!-- Top Marquee / Brand Anchor Statement -->
-  <div class="footer-hero-bar">
-    <div class="container footer-hero-inner">
-      <div class="footer-hero-copy">
-        <span class="footer-eyebrow">Studio Inquiries</span>
-        <h2 class="footer-hero-title">Spaces with a sense <em>of place.</em></h2>
+<footer class="site-footer" aria-label="Footer">
+  <div class="footer-cta">
+    <div class="container footer-cta-row">
+      <div>
+        <p class="eyebrow">Begin a conversation</p>
+        <h2 class="footer-cta-title">Let’s shape a home<br /><em>that feels like yours.</em></h2>
       </div>
-      <a
-        href={whatsappUrl}
-        class="footer-cta-btn"
-        target="_blank"
-        rel="noreferrer noopener"
-        aria-label="Start conversation on WhatsApp"
-      >
-        <span>Start a Project</span>
-        <span class="cta-arrow" aria-hidden="true">&rarr;</span>
-      </a>
+      <div class="footer-cta-actions">
+        <a href="/contact/" class="btn btn-primary">Contact Studio</a>
+        <a href={whatsappUrl} class="btn btn-outline" target="_blank" rel="noreferrer noopener">WhatsApp</a>
+      </div>
     </div>
   </div>
 
-  <!-- Main Multi-Column Footer Grid -->
   <div class="container footer-main">
-    <div class="footer-grid">
-      <!-- Col 1: Brand & Ethos -->
-      <div class="footer-col footer-col--brand">
-        <div class="footer-brand-lockup">
-          <img
-            src={site.logo}
-            alt="Bhavna Space — gold B monogram with peacock feather"
-            width="46"
-            height="46"
-            class="footer-logo-img"
-            loading="lazy"
-          />
-          <div>
-            <span class="footer-brand-name">Bhavna Space</span>
-            <span class="footer-brand-desc">{site.descriptor}</span>
-          </div>
-        </div>
-        <p class="footer-about-text">
-          A bespoke interior architecture studio creating considered residential environments, custom furniture pieces, and enduring material stories.
-        </p>
-        <div class="footer-location-tag">
-          <span class="status-indicator"></span>
-          <span>Studio based in {site.location}</span>
-        </div>
-      </div>
+    <div class="footer-brand">
+      <a href="/" class="footer-logo-link" aria-label={`${site.name} home`}>
+        <img src={site.logo} alt="" width="48" height="48" loading="lazy" />
+        <span>{site.name}</span>
+      </a>
+      <p class="footer-blurb">{site.description}</p>
+      <p class="footer-place">{site.location} · {site.hours}</p>
+    </div>
 
-      <!-- Col 2: Navigation Links -->
-      <div class="footer-col">
-        <h3 class="footer-col-title">Exploration</h3>
-        <ul class="footer-link-list">
+    <div class="footer-cols">
+      <div>
+        <h3 class="footer-h">Explore</h3>
+        <ul>
           {nav.map((item) => (
-            <li>
-              <a href={item.href} class="footer-nav-link">
-                {item.label}
-              </a>
-            </li>
+            <li><a href={item.href}>{item.label}</a></li>
           ))}
         </ul>
       </div>
-
-      <!-- Col 3: Disciplines -->
-      <div class="footer-col">
-        <h3 class="footer-col-title">Disciplines</h3>
-        <ul class="footer-link-list">
-          <li><a href="/services/" class="footer-nav-link">Residential Interiors</a></li>
-          <li><a href="/services/" class="footer-nav-link">Spatial Planning</a></li>
-          <li><a href="/furniture/" class="footer-nav-link">Bespoke Furniture</a></li>
-          <li><a href="/services/" class="footer-nav-link">Material Direction</a></li>
-          <li><a href="/services/" class="footer-nav-link">Design Consultation</a></li>
+      <div>
+        <h3 class="footer-h">Connect</h3>
+        <ul>
+          <li><a href={`tel:${site.phone.replaceAll(' ', '')}`}>{site.phone}</a></li>
+          <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
+          <li><a href={whatsappUrl} target="_blank" rel="noreferrer">WhatsApp</a></li>
+          <li><a href={site.instagram} target="_blank" rel="noreferrer">Instagram</a></li>
         </ul>
-      </div>
-
-      <!-- Col 4: Contact & Social -->
-      <div class="footer-col">
-        <h3 class="footer-col-title">Connect</h3>
-        <div class="footer-contact-block">
-          <div class="footer-contact-row">
-            <span class="contact-label">Telephone</span>
-            <a href={`tel:${site.phone.replaceAll(' ', '')}`} class="contact-val">
-              {site.phone}
-            </a>
-          </div>
-          <div class="footer-contact-row">
-            <span class="contact-label">Direct Email</span>
-            <a href={`mailto:${site.email}`} class="contact-val">
-              {site.email}
-            </a>
-          </div>
-          <div class="footer-contact-row">
-            <span class="contact-label">Studio Direct</span>
-            <a href={whatsappUrl} target="_blank" rel="noreferrer" class="contact-val contact-val--link">
-              WhatsApp Concierge ↗
-            </a>
-          </div>
-          <div class="footer-contact-row">
-            <span class="contact-label">Editorial Feed</span>
-            <a href={site.instagram} target="_blank" rel="noreferrer" class="contact-val contact-val--link">
-              Instagram @bhavnaspace ↗
-            </a>
-          </div>
-        </div>
       </div>
     </div>
   </div>
 
-  <!-- Bottom Legal Strip -->
-  <div class="footer-bottom-bar">
-    <div class="container footer-bottom-inner">
-      <div class="footer-copy-text">
-        <span>&copy; {currentYear} {site.name}. All rights reserved.</span>
-        <span class="footer-sep">&bull;</span>
-        <span>{site.concept}</span>
-      </div>
-      <div class="footer-legal-links">
-        <a href="#main-content" class="back-to-top">
-          <span>Back to Top</span>
-          <span aria-hidden="true">&uarr;</span>
-        </a>
-      </div>
+  <div class="footer-bottom">
+    <div class="container footer-bottom-row">
+      <span>© {year} {site.name}</span>
+      <span>{site.tagline}</span>
     </div>
   </div>
 </footer>
 
 <style>
-  /* ── Footer Container ───────────────────────────────────────────────── */
   .site-footer {
-    background-color: var(--color-surface-soft);
-    color: var(--color-text);
-    position: relative;
-    overflow: hidden;
+    background: var(--color-surface-soft);
     border-top: 1px solid var(--color-border);
   }
 
-  /* ── Top Hero Bar ───────────────────────────────────────────────────── */
-  .footer-hero-bar {
+  .footer-cta {
+    padding: clamp(3.5rem, 8vw, 6rem) 0;
     border-bottom: 1px solid var(--color-border);
-    padding: clamp(3.5rem, 6vw, 5.5rem) 0;
   }
 
-  .footer-hero-inner {
+  .footer-cta-row {
     display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 32px;
     flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 2rem;
+    align-items: flex-end;
   }
 
-  .footer-eyebrow {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    font-family: var(--font-body);
-    font-size: var(--text-xs);
-    font-weight: 600;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--color-primary-text);
-    margin-bottom: 0.75rem;
-  }
-
-  .footer-eyebrow::before {
-    content: '';
-    display: inline-block;
-    width: 20px;
-    height: 1px;
-    background-color: currentColor;
-  }
-
-  .footer-hero-title {
+  .footer-cta-title {
     margin: 0;
     font-family: var(--font-heading);
-    font-size: clamp(2.4rem, 5vw, 4rem);
+    font-size: clamp(2.4rem, 5.5vw, 4.25rem);
     font-weight: 300;
     line-height: 1.05;
     letter-spacing: -0.03em;
-    color: var(--color-text);
   }
 
-  .footer-hero-title em {
+  .footer-cta-title em {
     font-style: italic;
     color: var(--color-primary-text);
   }
 
-  .footer-cta-btn {
+  .footer-cta-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .footer-main {
+    display: grid;
+    gap: 2.5rem;
+    padding: clamp(3rem, 6vw, 4.5rem) 0;
+  }
+
+  .footer-logo-link {
     display: inline-flex;
     align-items: center;
-    justify-content: center;
-    gap: 12px;
-    min-height: 52px;
-    padding: 0 32px;
-    background-color: var(--color-primary);
-    color: var(--color-text);
-    border: 1px solid var(--color-primary);
-    border-radius: var(--radius);
-    font-family: var(--font-body);
-    font-size: var(--text-xs);
-    font-weight: 600;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    text-decoration: none;
-    transition: all 250ms cubic-bezier(0.16, 1, 0.3, 1);
-  }
-
-  .footer-cta-btn:hover {
-    background-color: var(--color-primary-hover);
-    border-color: var(--color-primary-hover);
-    color: var(--color-text);
-    transform: translateY(-2px);
-    box-shadow: 0 6px 18px rgba(219, 149, 88, 0.22);
-  }
-
-  .cta-arrow {
-    display: inline-block;
-    transition: transform 200ms ease;
-  }
-
-  .footer-cta-btn:hover .cta-arrow {
-    transform: translateX(4px);
-  }
-
-  /* ── Main Multi-Column Grid ─────────────────────────────────────────── */
-  .footer-main {
-    padding-top: clamp(3.5rem, 6vw, 5rem);
-    padding-bottom: clamp(3.5rem, 6vw, 5rem);
-  }
-
-  .footer-grid {
-    display: grid;
-    grid-template-columns: 1.4fr 0.8fr 0.9fr 1.1fr;
-    gap: clamp(2rem, 4vw, 4rem);
-  }
-
-  .footer-col-title {
-    margin: 0 0 1.5rem 0;
-    font-family: var(--font-body);
-    font-size: 0.75rem;
-    font-weight: 700;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--color-primary-text);
-  }
-
-  /* Brand Column */
-  .footer-brand-lockup {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    margin-bottom: 1.5rem;
-  }
-
-  .footer-logo-img {
-    width: 44px;
-    height: 44px;
-    border-radius: 50%;
-  }
-
-  .footer-brand-name {
-    display: block;
+    gap: 0.85rem;
+    margin-bottom: 1.1rem;
     font-family: var(--font-heading);
     font-size: 1.5rem;
-    font-weight: 500;
-    letter-spacing: -0.01em;
-    color: var(--color-text);
-    line-height: 1.1;
   }
 
-  .footer-brand-desc {
-    display: block;
-    font-family: var(--font-body);
-    font-size: 0.6875rem;
-    font-weight: 600;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--color-primary-text);
-    margin-top: 2px;
+  .footer-logo-link img {
+    width: 48px;
+    height: 48px;
+    object-fit: cover;
+    border-radius: var(--radius);
   }
 
-  .footer-about-text {
-    font-family: var(--font-body);
-    font-size: 0.9375rem;
-    line-height: 1.7;
+  .footer-blurb {
+    margin: 0 0 1rem;
+    max-width: 28rem;
     color: var(--color-text-muted);
-    max-width: 380px;
-    margin: 0 0 1.75rem 0;
+    font-size: 0.95rem;
   }
 
-  .footer-location-tag {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    font-family: var(--font-body);
-    font-size: 0.75rem;
-    color: var(--color-text-muted);
-    letter-spacing: 0.04em;
-  }
-
-  .status-indicator {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background-color: var(--color-secondary);
-    display: inline-block;
-  }
-
-  /* Link Lists */
-  .footer-link-list {
-    list-style: none;
+  .footer-place {
     margin: 0;
-    padding: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-
-  .footer-nav-link {
-    font-family: var(--font-body);
-    font-size: 0.9375rem;
+    font-size: 0.8125rem;
     color: var(--color-text-muted);
-    text-decoration: none;
-    transition: color 200ms ease, transform 200ms ease;
-    display: inline-block;
   }
 
-  .footer-nav-link:hover {
-    color: var(--color-text);
-    transform: translateX(4px);
+  .footer-cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
   }
 
-  /* Contact Block */
-  .footer-contact-block {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-  }
-
-  .footer-contact-row {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-  }
-
-  .contact-label {
-    font-family: var(--font-body);
+  .footer-h {
+    margin: 0 0 1rem;
     font-size: 0.6875rem;
-    font-weight: 600;
-    letter-spacing: 0.1em;
+    font-weight: 700;
+    letter-spacing: 0.16em;
     text-transform: uppercase;
     color: var(--color-text-muted);
   }
 
-  .contact-val {
-    font-family: var(--font-body);
-    font-size: 0.9375rem;
+  .footer-cols a {
+    display: inline-block;
+    padding: 0.35rem 0;
     color: var(--color-text);
-    text-decoration: none;
-    transition: color 200ms ease;
+    font-size: 0.95rem;
   }
 
-  .contact-val:hover {
-    color: var(--color-primary-text);
-  }
+  .footer-cols a:hover { color: var(--color-primary-text); }
 
-  .contact-val--link {
-    border-bottom: 1px solid var(--color-border);
-    padding-bottom: 2px;
-    width: fit-content;
-  }
-
-  /* ── Bottom Legal Bar ───────────────────────────────────────────────── */
-  .footer-bottom-bar {
+  .footer-bottom {
     border-top: 1px solid var(--color-border);
-    padding: 24px 0;
+    padding: 1.25rem 0;
   }
 
-  .footer-bottom-inner {
+  .footer-bottom-row {
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 16px;
-    font-family: var(--font-body);
+    gap: 0.75rem;
     font-size: 0.75rem;
-    color: var(--color-text-muted);
     letter-spacing: 0.04em;
+    color: var(--color-text-muted);
   }
 
-  .footer-copy-text {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    flex-wrap: wrap;
-  }
-
-  .footer-sep {
-    opacity: 0.4;
-  }
-
-  .back-to-top {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    color: var(--color-text);
-    text-decoration: none;
-    transition: color 200ms ease;
-  }
-
-  .back-to-top:hover {
-    color: var(--color-primary-text);
-  }
-
-  /* ── Responsive Adaptations ─────────────────────────────────────────── */
-  @media (max-width: 1023px) {
-    .footer-grid {
-      grid-template-columns: 1fr 1fr;
-      gap: 36px;
-    }
-    .footer-col--brand {
-      grid-column: 1 / -1;
-    }
-  }
-
-  @media (max-width: 639px) {
-    .footer-grid {
-      grid-template-columns: 1fr;
-      gap: 32px;
-    }
-    .footer-hero-inner {
-      flex-direction: column;
-      align-items: flex-start;
-    }
-    .footer-cta-btn {
-      width: 100%;
-    }
-    .footer-bottom-inner {
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 12px;
+  @media (min-width: 900px) {
+    .footer-main {
+      grid-template-columns: 1.4fr 1fr;
+      align-items: start;
     }
   }
 </style>

@@ -9,87 +9,112 @@ interface Props {
 const { service, index = 0 } = Astro.props;
 ---
 
-<article class="service-card reveal-up stagger-child" style={`--stagger: ${index};`}>
-  <span class="service-card-num">{service.number}</span>
-  <div class="service-card-body">
-    <h3 class="service-card-title">{service.title}</h3>
-    <p class="service-card-desc">{service.description}</p>
-    <span class="service-card-tag">{service.tag}</span>
-  </div>
-  <a class="service-card-link" href={service.href} aria-label={`Learn more about ${service.title}`}>
-    <span aria-hidden="true">&rarr;</span>
-  </a>
-</article>
+<a
+  class="service-card will-reveal"
+  href={service.href}
+  style={`--stagger: ${index}`}
+  aria-label={service.title}
+>
+  <span class="service-no">{service.number}</span>
+  <span class="service-body">
+    <span class="service-title">{service.title}</span>
+    <span class="service-desc">{service.description}</span>
+  </span>
+  <span class="service-tag">{service.tag}</span>
+  <span class="service-arrow" aria-hidden="true">→</span>
+</a>
 
 <style>
   .service-card {
     display: grid;
-    grid-template-columns: auto 1fr auto;
-    gap: 1rem 1.25rem;
+    grid-template-columns: auto 1fr;
+    gap: 0.75rem 1.25rem;
     align-items: start;
-    padding: 1.35rem 0;
+    padding: 1.5rem 0;
+    border-top: 1px solid var(--color-border);
+    color: inherit;
+    transition: background-color 0.35s ease, padding 0.35s var(--ease-editorial);
+  }
+
+  .service-card:last-child {
     border-bottom: 1px solid var(--color-border);
-    transition: transform 0.45s var(--ease-editorial), opacity 0.45s ease;
   }
 
-  .service-card:hover {
-    transform: translateX(4px);
-  }
-
-  .service-card-num {
+  .service-no {
     font-family: var(--font-heading);
-    font-size: 1.25rem;
+    font-size: 1.15rem;
     color: var(--color-primary-text);
-    min-width: 2rem;
+    padding-top: 0.2rem;
   }
 
-  .service-card-title {
-    margin: 0 0 0.4rem;
+  .service-title {
+    display: block;
     font-family: var(--font-heading);
-    font-size: clamp(1.25rem, 2.5vw, 1.6rem);
+    font-size: clamp(1.35rem, 2.5vw, 1.85rem);
     font-weight: 400;
     letter-spacing: -0.02em;
+    margin-bottom: 0.4rem;
+    transition: color 0.3s ease;
   }
 
-  .service-card-desc {
-    margin: 0 0 0.65rem;
+  .service-desc {
+    display: block;
     color: var(--color-text-muted);
     font-size: 0.95rem;
     line-height: 1.6;
+    max-width: 40rem;
   }
 
-  .service-card-tag {
-    display: inline-block;
-    font-size: 0.7rem;
-    font-weight: 600;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--color-secondary-text);
+  .service-tag {
+    display: none;
   }
 
-  .service-card-link {
-    display: grid;
-    place-items: center;
+  .service-arrow {
+    display: none;
     width: 44px;
     height: 44px;
+    place-items: center;
     border: 1px solid var(--color-border);
     border-radius: var(--radius);
-    color: var(--color-text);
-    transition: border-color 0.3s ease, color 0.3s ease, background 0.3s ease;
+    transition: border-color 0.3s ease, color 0.3s ease, transform 0.35s var(--ease-editorial);
   }
 
-  .service-card:hover .service-card-link {
+  .service-card:hover .service-title {
+    color: var(--color-primary-text);
+  }
+
+  .service-card:hover .service-arrow {
     border-color: var(--color-primary);
     color: var(--color-primary-text);
-    background: rgba(219, 149, 88, 0.08);
+    transform: translateX(3px);
   }
 
-  @media (prefers-reduced-motion: reduce) {
+  @media (min-width: 768px) {
     .service-card {
-      transition: none;
+      grid-template-columns: 3rem 1fr auto auto;
+      align-items: center;
+      gap: 1.5rem;
+      padding: 1.75rem 0.5rem;
     }
+
     .service-card:hover {
-      transform: none;
+      background: rgba(219, 149, 88, 0.06);
+      padding-left: 1rem;
+      padding-right: 1rem;
+    }
+
+    .service-tag {
+      display: inline-block;
+      font-size: 0.6875rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--color-secondary-text);
+      white-space: nowrap;
+    }
+
+    .service-arrow {
+      display: grid;
     }
   }
 </style>

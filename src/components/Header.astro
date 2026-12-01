@@ -2,39 +2,35 @@
 import { nav, site, whatsappUrl, whatsappMessages } from '../data/site';
 
 const freeQuoteUrl = whatsappUrl(whatsappMessages.freeQuote);
-
 const currentPath = Astro.url.pathname;
+const isHome = currentPath === '/' || currentPath === '';
+
 function isActive(href: string) {
-  if (href === '/') return currentPath === '/';
+  if (href === '/') return currentPath === '/' || currentPath === '';
   return currentPath.startsWith(href);
 }
 ---
 
-<header class="site-header" id="site-header" data-header>
-  <div class="header-container">
-    <!-- Brand Logo -->
-    <a class="header-brand" href="/" aria-label="Bhavna Space Home">
+<header class:list={['site-header', { 'site-header--home': isHome }]} id="site-header" data-header>
+  <div class="header-bar">
+    <a class="brand" href="/" aria-label={`${site.name} home`}>
       <img
         src={site.logo}
-        alt="Bhavna Space — gold B monogram with peacock feather"
-        width="42"
-        height="42"
-        class="header-logo-img"
+        alt=""
+        width="40"
+        height="40"
+        class="brand-mark"
         fetchpriority="high"
         decoding="async"
       />
-      <div class="brand-text-lockup">
-        <span class="brand-name">Bhavna Space</span>
-        <span class="brand-tagline">Interiors • Furniture</span>
-      </div>
+      <span class="brand-name">{site.name}</span>
     </a>
 
-    <!-- Desktop Navigation -->
-    <nav class="desktop-nav" aria-label="Main Navigation">
+    <nav class="nav-desktop" aria-label="Primary">
       {nav.map((item) => (
         <a
           href={item.href}
-          class:list={['nav-link', { 'nav-link--active': isActive(item.href) }]}
+          class:list={['nav-a', { 'is-active': isActive(item.href) }]}
           aria-current={isActive(item.href) ? 'page' : undefined}
         >
           {item.label}
@@ -42,490 +38,275 @@ function isActive(href: string) {
       ))}
     </nav>
 
-    <!-- Header Actions (Desktop) -->
-    <div class="header-actions">
-      <a
-        class="btn-consultation"
-        href={freeQuoteUrl}
-        target="_blank"
-        rel="noreferrer noopener"
-        aria-label="Get a free quote on WhatsApp"
-      >
-        <span>Free Quote</span>
-        <span class="btn-arrow" aria-hidden="true">↗</span>
+    <div class="header-end">
+      <a class="quote-btn" href={freeQuoteUrl} target="_blank" rel="noreferrer noopener">
+        Free Quote
       </a>
+      <button
+        class="menu-btn"
+        type="button"
+        aria-expanded="false"
+        aria-controls="mobile-nav-panel"
+        aria-label="Open menu"
+        data-menu-toggle
+      >
+        <span data-label-open>Menu</span>
+        <span class="menu-btn-close" data-label-close>Close</span>
+      </button>
     </div>
-
-    <!-- Mobile text Menu toggle -->
-    <button
-      class="mobile-toggle"
-      type="button"
-      aria-expanded="false"
-      aria-controls="mobile-nav-panel"
-      aria-label="Open menu"
-      data-menu-toggle
-    >
-      <span class="toggle-text" data-label-open>Menu</span>
-      <span class="toggle-text toggle-text--close" data-label-close>Close</span>
-    </button>
   </div>
 </header>
 
-<!-- Mobile Navigation Drawer / Overlay -->
 <div
-  class="mobile-panel"
+  class="menu-overlay"
   id="mobile-nav-panel"
   data-mobile-menu
   aria-hidden="true"
   role="dialog"
-  aria-label="Site Navigation"
+  aria-label="Navigation menu"
 >
-  <div class="mobile-panel-inner">
-    <div class="mobile-panel-top">
-      <span class="mobile-menu-eyebrow">Bhavna Space</span>
-      <span class="mobile-menu-descriptor">{site.descriptor}</span>
-    </div>
-
-    <nav class="mobile-nav-links" aria-label="Mobile Navigation Links">
+  <div class="menu-overlay-inner">
+    <p class="menu-kicker">{site.location}</p>
+    <nav class="menu-nav" aria-label="Mobile">
       {nav.map((item, index) => (
         <a
           href={item.href}
-          class:list={['mobile-link', { 'mobile-link--active': isActive(item.href) }]}
-          aria-current={isActive(item.href) ? 'page' : undefined}
-          style={`--item-index: ${index};`}
+          class:list={['menu-link', { 'is-active': isActive(item.href) }]}
+          style={`--i: ${index}`}
           data-mobile-link
         >
-          <span class="mobile-link-num">0{index + 1}</span>
-          <span class="mobile-link-label">{item.label}</span>
-          <span class="mobile-link-arrow" aria-hidden="true">&rarr;</span>
+          <span class="menu-index">0{index + 1}</span>
+          <span class="menu-label">{item.label}</span>
         </a>
       ))}
     </nav>
-
-    <div class="mobile-panel-bottom">
-      <a
-        href={freeQuoteUrl}
-        class="mobile-consultation-btn"
-        target="_blank"
-        rel="noreferrer noopener"
-        data-mobile-link
-      >
-        <span>Free Quote</span>
-        <span aria-hidden="true">↗</span>
+    <div class="menu-footer">
+      <a class="btn btn-primary" href={freeQuoteUrl} target="_blank" rel="noreferrer noopener" data-mobile-link>
+        Free Quote on WhatsApp
       </a>
-
-      <div class="mobile-contact-meta">
-        <div class="contact-meta-item">
-          <span class="meta-label">Studio Direct</span>
-          <a href={`tel:${site.phone.replaceAll(' ', '')}`} class="meta-val">{site.phone}</a>
-        </div>
-        <div class="contact-meta-item">
-          <span class="meta-label">Inquiries</span>
-          <a href={`mailto:${site.email}`} class="meta-val">{site.email}</a>
-        </div>
-      </div>
+      <a class="menu-mail" href={`mailto:${site.email}`}>{site.email}</a>
     </div>
   </div>
 </div>
 
 <style>
-  /* ── Header Base Container ─────────────────────────────────────────── */
   .site-header {
     position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
+    inset: 0 0 auto;
     z-index: 100;
-    height: 76px;
-    background-color: rgba(252, 249, 234, 0.94);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    border-bottom: 1px solid var(--color-border);
-    transition: height 250ms ease, background-color 250ms ease, box-shadow 250ms ease, transform 300ms ease;
+    height: var(--header-h);
+    transition: background-color 0.4s var(--ease-editorial),
+                box-shadow 0.4s ease,
+                color 0.35s ease,
+                transform 0.35s var(--ease-editorial);
+    color: var(--color-text);
   }
 
-  .site-header.is-shrunk {
-    height: 64px;
-    background-color: rgba(252, 249, 234, 0.98);
-    box-shadow: 0 4px 20px rgba(43, 42, 38, 0.05);
+  .site-header--home {
+    color: var(--color-text-on-dark);
+    background: transparent;
+  }
+
+  .site-header.is-solid,
+  .site-header:not(.site-header--home) {
+    background: rgba(252, 249, 234, 0.92);
+    color: var(--color-text);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 1px 0 var(--color-border);
   }
 
   .site-header.is-hidden {
-    transform: translateY(-100%);
+    transform: translateY(-105%);
   }
 
-  .header-container {
+  .header-bar {
     height: 100%;
-    max-width: 1440px;
+    max-width: 1480px;
     margin: 0 auto;
     padding: 0 var(--space-gutter);
-    display: flex;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
     align-items: center;
-    justify-content: space-between;
-    gap: 24px;
+    gap: 1rem;
   }
 
-  /* ── Brand Logo ────────────────────────────────────────────────────── */
-  .header-brand {
-    display: flex;
+  .brand {
+    display: inline-flex;
     align-items: center;
-    gap: 12px;
-    text-decoration: none;
-    flex-shrink: 0;
+    gap: 0.7rem;
+    justify-self: start;
   }
 
-  .header-logo-img {
-    width: 38px;
-    height: 38px;
-    object-fit: contain;
-    border-radius: 50%;
-    transition: transform 250ms ease;
-  }
-
-  .header-brand:hover .header-logo-img {
-    transform: scale(1.05);
-  }
-
-  .brand-text-lockup {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
+  .brand-mark {
+    width: 40px;
+    height: 40px;
+    object-fit: cover;
+    border-radius: var(--radius);
   }
 
   .brand-name {
     font-family: var(--font-heading);
     font-size: 1.35rem;
     font-weight: 500;
-    letter-spacing: -0.01em;
-    color: var(--color-text);
-    line-height: 1.1;
+    letter-spacing: -0.02em;
+    line-height: 1;
   }
 
-  .brand-tagline {
-    font-family: var(--font-body);
+  .nav-desktop {
+    display: none;
+    align-items: center;
+    gap: clamp(1rem, 2vw, 1.75rem);
+  }
+
+  .nav-a {
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    opacity: 0.78;
+  }
+
+  .nav-a:hover,
+  .nav-a.is-active {
+    opacity: 1;
+  }
+
+  .header-end {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.65rem;
+  }
+
+  .quote-btn {
+    display: none;
+    align-items: center;
+    min-height: 42px;
+    padding: 0 1rem;
+    border: 1px solid currentColor;
+    border-radius: var(--radius);
     font-size: 0.6875rem;
     font-weight: 600;
     letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: var(--color-primary-text);
-    line-height: 1;
-    margin-top: 2px;
+    opacity: 0.92;
   }
 
-  /* ── Desktop Navigation ────────────────────────────────────────────── */
-  .desktop-nav {
-    display: none;
-    align-items: center;
-    gap: clamp(20px, 2.5vw, 36px);
-  }
+  .quote-btn:hover { opacity: 1; }
 
-  .nav-link {
-    font-family: var(--font-body);
-    font-size: 0.8125rem;
-    font-weight: 500;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+  .site-header.is-solid .quote-btn,
+  .site-header:not(.site-header--home) .quote-btn {
+    background: var(--color-primary);
+    border-color: var(--color-primary);
     color: var(--color-text);
-    text-decoration: none;
-    position: relative;
-    padding: 6px 0;
-    transition: color 200ms ease;
   }
 
-  .nav-link::after {
-    content: '';
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    width: 100%;
-    height: 1.5px;
-    background-color: var(--color-primary);
-    transform: scaleX(0);
-    transform-origin: right;
-    transition: transform 250ms cubic-bezier(0.16, 1, 0.3, 1);
-  }
-
-  .nav-link:hover {
-    color: var(--color-primary-text);
-  }
-
-  .nav-link:hover::after,
-  .nav-link--active::after {
-    transform: scaleX(1);
-    transform-origin: left;
-  }
-
-  .nav-link--active {
-    color: var(--color-primary-text);
-    font-weight: 600;
-  }
-
-  /* ── Desktop Consultation CTA ───────────────────────────────────────── */
-  .header-actions {
-    display: none;
-  }
-
-  .btn-consultation {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    height: 44px;
-    padding: 0 20px;
-    background-color: var(--color-primary);
-    color: var(--color-text);
-    font-family: var(--font-body);
-    font-size: 0.75rem;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    text-decoration: none;
-    border-radius: var(--radius);
-    border: 1px solid var(--color-primary);
-    transition: all 250ms cubic-bezier(0.16, 1, 0.3, 1);
-  }
-
-  .btn-consultation:hover {
-    background-color: var(--color-primary-hover);
-    border-color: var(--color-primary-hover);
-    color: var(--color-text);
-    transform: translateY(-1px);
-    box-shadow: 0 4px 14px rgba(219, 149, 88, 0.25);
-  }
-
-  .btn-arrow {
-    display: inline-block;
-    transition: transform 200ms ease;
-  }
-
-  .btn-consultation:hover .btn-arrow {
-    transform: translate(2px, -2px);
-  }
-
-  /* ── Mobile text Menu toggle ────────────────────────────────────────── */
-  .mobile-toggle {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    background: none;
-    border: 1px solid var(--color-border);
-    padding: 8px 16px;
-    border-radius: var(--radius);
-    cursor: pointer;
-    font-family: var(--font-body);
-    font-size: 0.75rem;
-    font-weight: 600;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--color-text);
-    min-height: 44px;
-    min-width: 44px;
-    transition: background-color 200ms ease, border-color 200ms ease;
+  .menu-btn {
     position: relative;
     z-index: 120;
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0 0.95rem;
+    border: 1px solid currentColor;
+    border-radius: var(--radius);
+    background: transparent;
+    color: inherit;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    cursor: pointer;
   }
 
-  .mobile-toggle:hover {
-    border-color: var(--color-primary);
-  }
+  .menu-btn-close { display: none; }
+  :global(body.menu-open) .menu-btn [data-label-open] { display: none; }
+  :global(body.menu-open) .menu-btn-close { display: inline; }
 
-  .toggle-text--close { display: none; }
-
-  :global(body.menu-open) .toggle-text:not(.toggle-text--close) { display: none; }
-  :global(body.menu-open) .toggle-text--close { display: inline; }
-
-  /* ── Mobile Drawer / Overlay ────────────────────────────────────────── */
-  .mobile-panel {
+  .menu-overlay {
     display: none;
     position: fixed;
     inset: 0;
     z-index: 95;
-    background-color: var(--color-background);
+    background:
+      radial-gradient(ellipse at top right, rgba(219, 149, 88, 0.12), transparent 45%),
+      var(--color-background);
     color: var(--color-text);
     overflow-y: auto;
-    -webkit-overflow-scrolling: touch;
-    padding-top: 76px;
+    padding-top: var(--header-h);
   }
 
-  :global(body.menu-open) .mobile-panel {
-    display: block;
+  :global(body.menu-open) .menu-overlay { display: block; }
+  :global(body.menu-open) .site-header {
+    background: transparent !important;
+    color: var(--color-text) !important;
+    box-shadow: none !important;
   }
 
-  .mobile-panel-inner {
-    min-height: calc(100svh - 76px);
+  .menu-overlay-inner {
+    min-height: calc(100svh - var(--header-h));
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    padding: clamp(24px, 5vw, 40px) var(--space-gutter) max(32px, env(safe-area-inset-bottom, 32px));
-    box-sizing: border-box;
+    padding: 2rem var(--space-gutter) max(2rem, env(safe-area-inset-bottom));
   }
 
-  .mobile-panel-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    border-bottom: 1px solid var(--color-border);
-    padding-bottom: 14px;
-    margin-bottom: 20px;
-  }
-
-  .mobile-menu-eyebrow {
-    font-family: var(--font-body);
+  .menu-kicker {
+    margin: 0 0 2rem;
     font-size: 0.6875rem;
-    font-weight: 700;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--color-primary-text);
-  }
-
-  .mobile-menu-descriptor {
-    font-family: var(--font-body);
-    font-size: 0.6875rem;
-    letter-spacing: 0.1em;
+    letter-spacing: 0.16em;
     text-transform: uppercase;
     color: var(--color-text-muted);
   }
 
-  .mobile-nav-links {
+  .menu-nav {
     display: flex;
     flex-direction: column;
-    gap: 0;
+    gap: 0.35rem;
   }
 
-  .mobile-link {
+  .menu-link {
     display: flex;
-    align-items: center;
-    padding: 18px 0;
+    align-items: baseline;
+    gap: 1rem;
+    padding: 0.55rem 0;
     border-bottom: 1px solid var(--color-border);
-    text-decoration: none;
-    color: var(--color-text);
-    transition: color 200ms ease;
   }
 
-  .mobile-link-num {
-    font-family: var(--font-body);
+  .menu-index {
     font-size: 0.75rem;
     color: var(--color-primary-text);
-    width: 32px;
-    flex-shrink: 0;
+    width: 1.75rem;
   }
 
-  .mobile-link-label {
+  .menu-label {
     font-family: var(--font-heading);
-    font-size: clamp(2rem, 6vw, 2.75rem);
+    font-size: clamp(2.4rem, 10vw, 4.5rem);
     font-weight: 400;
-    line-height: 1.1;
-    letter-spacing: -0.02em;
-    flex: 1;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
   }
 
-  .mobile-link-arrow {
-    font-size: 1.25rem;
-    color: var(--color-text-muted);
-    transition: transform 200ms ease, color 200ms ease;
-  }
-
-  .mobile-link:hover .mobile-link-arrow {
-    transform: translateX(4px);
-    color: var(--color-primary-text);
-  }
-
-  .mobile-link--active .mobile-link-label {
-    color: var(--color-primary-text);
+  .menu-link.is-active .menu-label {
     font-style: italic;
+    color: var(--color-primary-text);
   }
 
-  .mobile-panel-bottom {
-    margin-top: 36px;
+  .menu-footer {
     display: flex;
     flex-direction: column;
-    gap: 24px;
+    gap: 1rem;
+    margin-top: 2.5rem;
   }
 
-  .mobile-consultation-btn {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    width: 100%;
-    height: 52px;
-    background-color: var(--color-primary);
-    color: var(--color-text);
-    font-family: var(--font-body);
-    font-size: 0.8125rem;
-    font-weight: 600;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    text-decoration: none;
-    border-radius: var(--radius);
-    box-sizing: border-box;
-  }
-
-  .mobile-contact-meta {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 16px;
-    padding-top: 16px;
-    border-top: 1px solid var(--color-border);
-  }
-
-  .contact-meta-item {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-
-  .meta-label {
-    display: block;
-    font-family: var(--font-body);
-    font-size: 0.6875rem;
-    font-weight: 600;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
+  .menu-mail {
+    font-size: 0.95rem;
     color: var(--color-text-muted);
   }
 
-  .meta-val {
-    font-family: var(--font-body);
-    font-size: 0.8125rem;
-    color: var(--color-text);
-    text-decoration: none;
-  }
-
-  /* ── Desktop Breakpoint (>= 1024px) ─────────────────────────────────── */
   @media (min-width: 1024px) {
-    .header-logo-img {
-      width: 42px;
-      height: 42px;
-    }
-
-    .brand-name {
-      font-size: 1.45rem;
-    }
-
-    .desktop-nav {
-      display: flex;
-    }
-
-    .header-actions {
-      display: flex;
-      align-items: center;
-    }
-
-    .mobile-toggle {
-      display: none;
-    }
-
-    .mobile-panel {
-      display: none !important;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .site-header,
-    .mobile-panel,
-    .mobile-link {
-      transition: none !important;
-    }
+    .nav-desktop { display: flex; }
+    .quote-btn { display: inline-flex; }
+    .menu-btn { display: none; }
   }
 </style>

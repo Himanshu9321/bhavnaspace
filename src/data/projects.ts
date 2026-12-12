@@ -25,9 +25,9 @@ export const projects: Project[] = [
     categorySlug: 'kitchens',
     area: 'Custom Layout',
     excerpt:
-      'A functional, warm kitchen designed with clean cabinetry, stone countertops and considered storage — built for everyday living in Kalyan.',
+      'A functional, warm kitchen designed with clean cabinetry, stone countertops and considered storage — built for everyday living in Kalyan, near Dombivli.',
     description:
-      'This kitchen project in Kalyan balances architectural practicality with warm, tactile materiality. Structured fluted and lacquered cabinetry, honed stone surfaces, and carefully chosen brass and stainless hardware create an environment that is as effortless to prepare food in as it is calming to experience.',
+      'This kitchen interior design project in Kalyan balances architectural practicality with warm, tactile materiality for a residential home in the Kalyan–Dombivli region. Structured fluted and lacquered cabinetry, honed stone surfaces, and carefully chosen brass and stainless hardware create an environment that is as effortless to prepare food in as it is calming to experience.',
     materials: [
       'Honed Stone Countertop',
       'Lacquered & Oak Cabinetry',

@@ -26,7 +26,8 @@ const whatsappUrl = buildWhatsApp(whatsappMessages.general);
         <span>{site.name}</span>
       </a>
       <p class="footer-blurb">{site.description}</p>
-      <p class="footer-place">{site.location} · {site.hours}</p>
+      <p class="footer-place">{site.serviceAreaLabel}</p>
+      <p class="footer-place">{site.hours}</p>
     </div>
 
     <div class="footer-cols">
@@ -45,6 +46,15 @@ const whatsappUrl = buildWhatsApp(whatsappMessages.general);
           <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
           <li><a href={whatsappUrl} target="_blank" rel="noreferrer">WhatsApp</a></li>
           <li><a href={site.instagram} target="_blank" rel="noreferrer">Instagram</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3 class="footer-h">Service areas</h3>
+        <ul>
+          <li><a href="/#service-areas">Kalyan</a></li>
+          <li><a href="/#service-areas">Dombivli</a></li>
+          <li><a href="/#service-areas">Thane</a></li>
+          <li><a href="/#service-areas">Mumbai</a></li>
         </ul>
       </div>
     </div>
@@ -136,6 +146,12 @@ const whatsappUrl = buildWhatsApp(whatsappMessages.general);
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 2rem;
+  }
+
+  @media (min-width: 700px) {
+    .footer-cols {
+      grid-template-columns: repeat(3, 1fr);
+    }
   }
 
   .footer-h {

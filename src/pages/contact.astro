@@ -7,15 +7,15 @@ const whatsappInquiry = buildWhatsApp(whatsappMessages.consultation);
 ---
 
 <Layout
-  title={`Contact & Consultations — ${site.name}`}
-  description="Contact Bhavna Space to discuss your residential interior architecture, bespoke joinery, or furniture commission in Mumbai."
+  title={`Contact Interior Designer in Kalyan & Dombivli — ${site.name}`}
+  description="Contact Bhavna Space for residential interior design consultations in Kalyan, Dombivli, Thane, and Mumbai — kitchens, full-home interiors, and bespoke furniture."
   preloadImage="/images/arched-niche-sage-chair.jpg"
 >
   <header class="inner-page-hero theme-ivory">
     <div class="container">
       <div class="section-divider">
         <span>Studio Inquiries</span>
-        <span>Mumbai &bull; Maharashtra</span>
+        <span>{site.serviceAreaLabel}</span>
       </div>
 
       <span class="eyebrow eyebrow-teal">Consultations</span>
@@ -23,7 +23,7 @@ const whatsappInquiry = buildWhatsApp(whatsappMessages.consultation);
         Tell us about<br /><em>your space.</em>
       </h1>
       <p class="inner-page-hero-lead">
-        Whether you are planning a complete residential renovation, bespoke kitchen joinery, or custom furniture pieces, our studio welcomes the opportunity to explore your vision.
+        Whether you are planning a complete residential renovation in Kalyan or Dombivli, bespoke kitchen joinery, or custom furniture pieces, our studio welcomes the opportunity to explore your vision.
       </p>
     </div>
   </header>
@@ -62,6 +62,11 @@ const whatsappInquiry = buildWhatsApp(whatsappMessages.consultation);
               <div class="channel-row">
                 <span class="channel-label">Studio Location</span>
                 <span class="channel-static">{site.location}</span>
+              </div>
+
+              <div class="channel-row">
+                <span class="channel-label">Service Areas</span>
+                <span class="channel-static">{site.serviceAreaLabel}</span>
               </div>
 
               <div class="channel-row">

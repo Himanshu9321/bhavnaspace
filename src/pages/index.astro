@@ -75,8 +75,8 @@ const materials = [
 ---
 
 <Layout
-  title={`${site.name} — Architecture, Interior Design & Furniture`}
-  description="Bhavna Space is an interior architecture and design studio in Mumbai creating bespoke residential spaces, tailored furniture, and thoughtful decor with quiet luxury and timeless materiality."
+  title={`${site.name} — Interior Designer in Kalyan, Dombivli & Mumbai`}
+  description={site.seoDescription}
   preloadImage="/images/living-room-sunset-view.webp"
 >
   <Hero projectsUrl="#work" consultUrl="/contact/" />
@@ -92,10 +92,10 @@ const materials = [
           Designing for life,<br /><em>not just photography.</em>
         </h2>
         <p class="studio-text">
-          Based in Mumbai, Bhavna Space approaches interior architecture as a dialogue between inhabitant and space — natural light, quiet proportions, and honest materials.
+          Based in Mumbai and working across Kalyan, Dombivli, and nearby suburbs, Bhavna Space approaches interior architecture as a dialogue between inhabitant and space — natural light, quiet proportions, and honest materials.
         </p>
         <p class="studio-text">
-          From a custom kitchen to a complete home, every decision follows how you move, cook, rest, and gather.
+          From a custom kitchen in Kalyan to a complete home renovation, every decision follows how you move, cook, rest, and gather.
         </p>
         <a href="/about/" class="btn-text-link">
           <span>Read the studio story</span>
@@ -379,6 +379,35 @@ const materials = [
     </section>
   )}
 
+  <!-- Local service areas — on-page SEO for Kalyan / Dombivli searches -->
+  <section class="section-pad theme-cream" id="service-areas" aria-labelledby="areas-heading">
+    <div class="container areas">
+      <div class="areas-copy will-reveal">
+        <p class="eyebrow">Where we work</p>
+        <h2 id="areas-heading" class="section-heading-editorial">
+          Homes across Kalyan,<br /><em>Dombivli &amp; Mumbai.</em>
+        </h2>
+        <p class="areas-text">
+          Bhavna Space designs residential interiors for families in Kalyan, Dombivli (Dombivali), Thane, and Greater Mumbai — from kitchen renovations and spatial planning to full-home interior architecture and bespoke furniture.
+        </p>
+        <p class="areas-text">
+          Looking for an interior designer near Kalyan or Dombivli? Start with a consultation and share your layout, timeline, and how you live.
+        </p>
+        <a href="/contact/" class="btn-text-link">
+          <span>Book a local consultation</span>
+          <span aria-hidden="true">→</span>
+        </a>
+      </div>
+      <ul class="areas-list will-reveal" aria-label="Service areas">
+        <li>Kalyan</li>
+        <li>Dombivli / Dombivali</li>
+        <li>Thane</li>
+        <li>Mumbai</li>
+        <li>Navi Mumbai</li>
+      </ul>
+    </div>
+  </section>
+
   <!-- Final consultation CTA -->
   <section class="final-cta" id="contact-cta" aria-labelledby="cta-heading">
     <div class="final-cta-media" aria-hidden="true">
@@ -405,7 +434,7 @@ const materials = [
         <a href="/contact/" class="btn btn-primary">Book a Consultation</a>
         <a href={whatsappUrl} class="btn btn-outline-light" target="_blank" rel="noreferrer noopener">WhatsApp</a>
       </div>
-      <p class="final-cta-meta">{site.phone} · {site.email} · {site.city}</p>
+      <p class="final-cta-meta">{site.phone} · {site.email} · {site.serviceAreaLabel}</p>
     </div>
   </section>
 </Layout>
@@ -685,6 +714,38 @@ const materials = [
     gap: 1.25rem;
   }
 
+  .areas {
+    display: grid;
+    gap: clamp(2rem, 5vw, 3.5rem);
+    align-items: end;
+  }
+
+  .areas-text {
+    margin: 0 0 1.1rem;
+    max-width: 36rem;
+    color: var(--color-text-muted);
+    font-size: clamp(1rem, 1.4vw, 1.125rem);
+    line-height: 1.75;
+  }
+
+  .areas-list {
+    display: grid;
+    gap: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .areas-list li {
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--color-border);
+    font-family: var(--font-heading);
+    font-size: clamp(1.35rem, 2.8vw, 1.85rem);
+    font-weight: 400;
+    letter-spacing: -0.02em;
+  }
+
   .final-cta {
     position: relative;
     min-height: clamp(28rem, 75vw, 40rem);
@@ -770,6 +831,10 @@ const materials = [
   }
 
   @media (min-width: 900px) {
+    .areas {
+      grid-template-columns: 1.2fr 0.8fr;
+    }
+
     .studio {
       grid-template-columns: 1.05fr 0.95fr;
     }

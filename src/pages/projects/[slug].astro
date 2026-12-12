@@ -14,12 +14,42 @@ const next = projects[(currentIndex + 1) % projects.length];
 const whatsappInquiry = buildWhatsApp(
   `Hello Bhavna Space, I would like to inquire about a project similar to ${project.title}.`
 );
+
+const projectTitle = `${project.title} | Interior Design by ${site.name}`;
+const projectDescription =
+  project.slug === 'kalyan-kitchen'
+    ? 'Kitchen interior design in Kalyan by Bhavna Space — warm cabinetry, stone counters, and considered storage for everyday living near Dombivli and Mumbai.'
+    : project.excerpt;
+
+const projectJsonLd = {
+  '@type': 'CreativeWork',
+  '@id': `${site.url}/projects/${project.slug}/#project`,
+  name: project.title,
+  description: projectDescription,
+  url: `${site.url}/projects/${project.slug}/`,
+  image: new URL(project.hero, site.url).toString(),
+  dateCreated: project.year,
+  creator: { '@id': `${site.url}/#business` },
+  contentLocation: {
+    '@type': 'Place',
+    name: project.location,
+    address: {
+      '@type': 'PostalAddress',
+      addressLocality: project.location.split(',')[0]?.trim() || project.location,
+      addressRegion: 'Maharashtra',
+      addressCountry: 'IN',
+    },
+  },
+  about: ['Interior design', 'Kitchen design', 'Residential interiors'],
+};
 ---
 
 <Layout
-  title={`${project.title} — ${site.name}`}
-  description={project.excerpt}
+  title={projectTitle}
+  description={projectDescription}
   image={project.hero}
+  ogType="article"
+  jsonLd={projectJsonLd}
 >
   <article class="project-editorial-article">
     <!-- Editorial Project Header -->

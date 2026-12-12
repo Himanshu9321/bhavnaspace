@@ -4,7 +4,10 @@ export const site = {
   descriptor: 'INTERIORS • FURNITURE • DECOR',
   concept: 'Quiet Luxury Meets Architectural Editorial',
   description:
-    'Bhavna Space is an interior architecture and design studio creating bespoke residential spaces, tailored furniture, and thoughtful decor with quiet luxury and timeless materiality.',
+    'Bhavna Space is an interior architecture and design studio serving Mumbai, Kalyan, and Dombivli — creating bespoke residential interiors, kitchens, tailored furniture, and thoughtful decor.',
+  /** Primary homepage / brand SEO description with local intent. */
+  seoDescription:
+    'Interior designer in Kalyan, Dombivli & Mumbai — Bhavna Space creates bespoke residential interiors, kitchens, custom furniture and quiet luxury homes across the Mumbai Metropolitan Region.',
   url: 'https://bhavnaspace.com',
   whatsappNumber: '918652062395',
   phone: '+91 86520 62395',
@@ -12,12 +15,26 @@ export const site = {
   studioEmail: 'connect@bhavnaspace.com',
   city: 'Mumbai',
   location: 'Mumbai, Maharashtra, India',
+  /** Display line for service coverage — matches real project geography. */
+  serviceAreaLabel: 'Mumbai · Kalyan · Dombivli · Thane',
   hours: 'Monday–Saturday, 10:00 AM–7:00 PM IST',
   instagram: 'https://www.instagram.com/bhavnaspace/',
   logo: '/images/logo.png',
   logoNavbar: '/images/logo-navbar.webp',
   ogImage: '/images/living-room-sunset-view.webp',
+  locale: 'en_IN',
+  geoRegion: 'IN-MH',
+  geoPlacename: 'Mumbai, Kalyan, Dombivli',
 } as const;
+
+/** Cities / localities the studio serves — used in JSON-LD areaServed. */
+export const serviceAreas = [
+  { name: 'Kalyan', region: 'Maharashtra' },
+  { name: 'Dombivli', region: 'Maharashtra', alternateName: 'Dombivali' },
+  { name: 'Thane', region: 'Maharashtra' },
+  { name: 'Mumbai', region: 'Maharashtra' },
+  { name: 'Navi Mumbai', region: 'Maharashtra' },
+] as const;
 
 export const PROPERTY_TYPES = ['1 BHK', '2 BHK', '3 BHK', '3 BHK+'] as const;
 export type PropertyType = (typeof PROPERTY_TYPES)[number];

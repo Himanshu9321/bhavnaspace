@@ -1,5 +1,5 @@
 ---
-import { site, quoteConfig } from '../data/site';
+import { site, quoteConfig, serviceAreas } from '../data/site';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import QuotationModal from '../components/QuotationModal.astro';
@@ -13,32 +13,127 @@ interface Props {
   noindex?: boolean;
   preloadImage?: string;
   hideQuotePopup?: boolean;
+  /** Optional page-specific JSON-LD object(s) merged into the graph. */
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+  ogType?: 'website' | 'article';
 }
 
 const {
-  title = `${site.name} — Interiors • Furniture • Decor`,
-  description = site.description,
+  title = `${site.name} — Interior Designer in Kalyan, Dombivli & Mumbai`,
+  description = site.seoDescription,
   image = site.ogImage,
   noindex = false,
   preloadImage,
   hideQuotePopup = false,
+  jsonLd,
+  ogType = 'website',
 } = Astro.props;
 
 const canonical = new URL(Astro.url.pathname, site.url).toString();
 const ogImage = new URL(image, site.url).toString();
+const logoUrl = new URL(site.logo, site.url).toString();
 const isContactPage =
   Astro.url.pathname === '/contact' || Astro.url.pathname === '/contact/';
 const showQuotePopup = !hideQuotePopup && !isContactPage;
+const isHome =
+  Astro.url.pathname === '/' || Astro.url.pathname === '';
+
+const organizationLd = {
+  '@type': 'HomeAndConstructionBusiness',
+  '@id': `${site.url}/#business`,
+  name: site.name,
+  alternateName: 'Bhavna Space Interiors',
+  url: site.url,
+  logo: logoUrl,
+  image: ogImage,
+  description: site.seoDescription,
+  telephone: site.phone,
+  email: site.email,
+  priceRange: '₹₹₹',
+  address: {
+    '@type': 'PostalAddress',
+    addressLocality: site.city,
+    addressRegion: 'Maharashtra',
+    addressCountry: 'IN',
+  },
+  areaServed: serviceAreas.map((area) => ({
+    '@type': 'City',
+    name: area.name,
+    ...('alternateName' in area && area.alternateName
+      ? { alternateName: area.alternateName }
+      : {}),
+    containedInPlace: {
+      '@type': 'State',
+      name: area.region,
+      containedInPlace: { '@type': 'Country', name: 'India' },
+    },
+  })),
+  knowsAbout: [
+    'Interior design',
+    'Interior architecture',
+    'Residential interiors',
+    'Kitchen design',
+    'Bespoke furniture',
+    'Custom joinery',
+    'Home renovation',
+  ],
+  openingHoursSpecification: {
+    '@type': 'OpeningHoursSpecification',
+    dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+    opens: '10:00',
+    closes: '19:00',
+  },
+  sameAs: [site.instagram],
+};
+
+const websiteLd = {
+  '@type': 'WebSite',
+  '@id': `${site.url}/#website`,
+  url: site.url,
+  name: site.name,
+  description: site.seoDescription,
+  publisher: { '@id': `${site.url}/#business` },
+  inLanguage: 'en-IN',
+};
+
+const webPageLd = {
+  '@type': 'WebPage',
+  '@id': `${canonical}#webpage`,
+  url: canonical,
+  name: title,
+  description,
+  isPartOf: { '@id': `${site.url}/#website` },
+  about: { '@id': `${site.url}/#business` },
+  inLanguage: 'en-IN',
+};
+
+const extraLd = jsonLd
+  ? Array.isArray(jsonLd)
+    ? jsonLd
+    : [jsonLd]
+  : [];
+
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@graph': [organizationLd, websiteLd, webPageLd, ...extraLd],
+};
 ---
 <!doctype html>
-<html lang="en">
+<html lang="en-IN">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#FCF9EA" />
     <meta name="description" content={description} />
+    <meta
+      name="robots"
+      content={noindex ? 'noindex,nofollow' : 'index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1'}
+    />
+    <meta name="googlebot" content={noindex ? 'noindex,nofollow' : 'index,follow'} />
+    <meta name="author" content={site.name} />
+    <meta name="geo.region" content={site.geoRegion} />
+    <meta name="geo.placename" content={site.geoPlacename} />
     <link rel="canonical" href={canonical} />
-    {noindex && <meta name="robots" content="noindex,nofollow" />}
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -51,12 +146,14 @@ const showQuotePopup = !hideQuotePopup && !isContactPage;
       <link rel="preload" as="image" href={preloadImage} type="image/webp" fetchpriority="high" />
     )}
 
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={ogType} />
     <meta property="og:site_name" content={site.name} />
+    <meta property="og:locale" content={site.locale} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
+    <meta property="og:image:alt" content={`${site.name} — interior design studio`} />
 
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
@@ -64,27 +161,10 @@ const showQuotePopup = !hideQuotePopup && !isContactPage;
     <meta name="twitter:image" content={ogImage} />
 
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {isHome && <link rel="alternate" hreflang="en-IN" href={site.url + '/'} />}
+    {isHome && <link rel="alternate" hreflang="x-default" href={site.url + '/'} />}
 
-    <script
-      type="application/ld+json"
-      set:html={JSON.stringify({
-        '@context': 'https://schema.org',
-        '@type': 'HomeAndConstructionBusiness',
-        name: site.name,
-        url: site.url,
-        description: site.description,
-        telephone: site.phone,
-        email: site.email,
-        address: {
-          '@type': 'PostalAddress',
-          addressLocality: site.city,
-          addressRegion: 'Maharashtra',
-          addressCountry: 'IN',
-        },
-        sameAs: [site.instagram],
-        priceRange: '$$$',
-      })}
-    />
+    <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
 
     <title>{title}</title>
   </head>

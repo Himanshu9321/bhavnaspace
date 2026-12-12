@@ -15,7 +15,7 @@ export const site = {
   hours: 'Monday–Saturday, 10:00 AM–7:00 PM IST',
   instagram: 'https://www.instagram.com/bhavnaspace/',
   logo: '/images/logo.png',
-  logoNavbar: '/images/logo.png',
+  logoNavbar: '/images/logo-navbar.webp',
   ogImage: '/images/living-room-sunset-view.webp',
 } as const;
 

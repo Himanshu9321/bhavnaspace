@@ -1,0 +1,417 @@
+---
+/**
+ * Signature homepage moment: architectural line drawing → interior reveal.
+ * Uses real project photography; SVG floor plan is an original illustration.
+ */
+import { projects } from '../data/projects';
+
+const featured = projects[0];
+const revealImage = featured?.images[0] ?? '/images/living-room-sunset-view.webp';
+const revealAlt = featured
+  ? `${featured.title} — interior architecture by Bhavna Space`
+  : 'Warm residential interior by Bhavna Space';
+---
+
+<section
+  class="space-reveal"
+  id="space-reveal"
+  data-space-reveal
+  aria-labelledby="space-reveal-heading"
+>
+  <div class="space-reveal-sticky" data-space-sticky>
+    <div class="space-reveal-canvas">
+      <!-- Architectural floor-plan illustration -->
+      <div class="space-plan" data-space-plan aria-hidden="true">
+        <svg
+          class="space-plan-svg"
+          viewBox="0 0 800 520"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          role="presentation"
+        >
+          <!-- Outer walls -->
+          <path
+            class="plan-stroke"
+            data-plan-path
+            d="M80 60 H720 V460 H80 Z"
+            stroke-width="1.5"
+          />
+          <!-- Living / dining partition -->
+          <path
+            class="plan-stroke"
+            data-plan-path
+            d="M80 260 H380"
+            stroke-width="1.25"
+          />
+          <!-- Kitchen block -->
+          <path
+            class="plan-stroke"
+            data-plan-path
+            d="M380 60 V280 H720"
+            stroke-width="1.25"
+          />
+          <!-- Island -->
+          <path
+            class="plan-stroke"
+            data-plan-path
+            d="M460 140 H640 V220 H460 Z"
+            stroke-width="1.1"
+          />
+          <!-- Bedroom -->
+          <path
+            class="plan-stroke"
+            data-plan-path
+            d="M80 260 V460 M80 360 H260"
+            stroke-width="1.25"
+          />
+          <!-- Bath niche -->
+          <path
+            class="plan-stroke"
+            data-plan-path
+            d="M260 360 H380 V460"
+            stroke-width="1.1"
+          />
+          <!-- Window ticks — living -->
+          <path class="plan-stroke plan-accent" data-plan-path d="M160 60 V48 M220 60 V48 M280 60 V48" stroke-width="1.5" />
+          <!-- Window ticks — kitchen -->
+          <path class="plan-stroke plan-accent" data-plan-path d="M720 120 H732 M720 180 H732 M720 240 H732" stroke-width="1.5" />
+          <!-- Door swings (arcs as polylines) -->
+          <path class="plan-stroke plan-soft" data-plan-path d="M380 300 Q420 300 420 340" stroke-width="1" />
+          <path class="plan-stroke plan-soft" data-plan-path d="M260 400 Q290 400 290 430" stroke-width="1" />
+          <!-- Furniture suggestions -->
+          <path class="plan-stroke plan-soft" data-plan-path d="M140 120 H300 V200 H140 Z" stroke-width="0.9" />
+          <path class="plan-stroke plan-soft" data-plan-path d="M160 320 H240 V420 H160 Z" stroke-width="0.9" />
+        </svg>
+
+        <p class="space-plan-caption" data-space-plan-caption>Spatial composition</p>
+      </div>
+
+      <!-- Photograph reveal -->
+      <div class="space-photo" data-space-photo>
+        <img
+          src={revealImage}
+          alt={revealAlt}
+          width="1600"
+          height="1100"
+          loading="lazy"
+          decoding="async"
+          data-space-photo-img
+        />
+        <div class="space-photo-veil" aria-hidden="true"></div>
+      </div>
+
+      <!-- Material labels -->
+      <ul class="space-labels" data-space-labels aria-hidden="true">
+        <li data-space-label style="--lx: 12%; --ly: 22%;">Wood</li>
+        <li data-space-label style="--lx: 72%; --ly: 18%;">Stone</li>
+        <li data-space-label style="--lx: 18%; --ly: 72%;">Texture</li>
+        <li data-space-label style="--lx: 68%; --ly: 68%;">Light</li>
+      </ul>
+
+      <!-- Editorial copy overlay -->
+      <div class="space-copy container" data-space-copy>
+        <p class="eyebrow">The space comes to life</p>
+        <h2 id="space-reveal-heading" class="space-heading">
+          From plan<br /><em>to presence.</em>
+        </h2>
+        <p class="space-lead">
+          Lines become rooms. Rooms become atmosphere — light, material, and proportion working as one.
+        </p>
+        {featured && (
+          <a href={`/projects/${featured.slug}/`} class="space-project-link" data-space-project>
+            <span class="space-project-meta">Featured · {featured.location}</span>
+            <span class="space-project-title">{featured.title}</span>
+            <span class="space-project-cta">
+              Explore project
+              <span aria-hidden="true">→</span>
+            </span>
+          </a>
+        )}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .space-reveal {
+    position: relative;
+    background: var(--color-background);
+    color: var(--color-text);
+  }
+
+  .space-reveal-sticky {
+    position: relative;
+    min-height: 100svh;
+    display: flex;
+    align-items: stretch;
+  }
+
+  .space-reveal-canvas {
+    position: relative;
+    width: 100%;
+    min-height: 100svh;
+    overflow: hidden;
+    background: var(--color-background);
+  }
+
+  .space-plan {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    z-index: 2;
+    padding: var(--space-gutter);
+    pointer-events: none;
+  }
+
+  .space-plan-svg {
+    width: min(92vw, 880px);
+    height: auto;
+    max-height: 62svh;
+  }
+
+  .plan-stroke {
+    stroke: var(--color-text);
+    stroke-linecap: square;
+    stroke-linejoin: miter;
+    fill: none;
+    opacity: 0.55;
+  }
+
+  .plan-accent {
+    stroke: var(--color-primary-text);
+    opacity: 0.85;
+  }
+
+  .plan-soft {
+    opacity: 0.32;
+  }
+
+  .space-plan-caption {
+    position: absolute;
+    bottom: clamp(1.25rem, 4vw, 2.5rem);
+    left: var(--space-gutter);
+    margin: 0;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+
+  .space-photo {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    clip-path: inset(50% 50% 50% 50%);
+    will-change: clip-path;
+  }
+
+  .space-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    transform: scale(1.12);
+    will-change: transform;
+  }
+
+  .space-photo-veil {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(180deg, rgba(31, 30, 27, 0.35) 0%, rgba(31, 30, 27, 0.2) 40%, rgba(31, 30, 27, 0.72) 100%);
+    opacity: 0;
+  }
+
+  .space-labels {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+  }
+
+  .space-labels li {
+    position: absolute;
+    left: var(--lx);
+    top: var(--ly);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--color-text-on-dark);
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  .space-labels li::before {
+    content: '';
+    display: block;
+    width: 18px;
+    height: 1px;
+    margin-bottom: 0.45rem;
+    background: #F3D2B0;
+  }
+
+  .space-copy {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 4;
+    padding-bottom: clamp(2.5rem, 7vw, 5rem);
+    padding-top: 2rem;
+    color: var(--color-text);
+    max-width: 40rem;
+    opacity: 0;
+    transform: translateY(24px);
+  }
+
+  .space-reveal.is-photo-phase .space-copy {
+    color: var(--color-text-on-dark);
+  }
+
+  .space-heading {
+    margin: 0 0 1rem;
+    font-family: var(--font-heading);
+    font-size: clamp(2.4rem, 6vw, 4.5rem);
+    font-weight: 300;
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+  }
+
+  .space-heading em {
+    font-style: italic;
+    color: var(--color-primary-text);
+  }
+
+  .space-reveal.is-photo-phase .space-heading em {
+    color: #F3D2B0;
+  }
+
+  .space-lead {
+    margin: 0 0 1.75rem;
+    max-width: 28rem;
+    font-size: clamp(0.95rem, 1.5vw, 1.1rem);
+    line-height: 1.7;
+    color: var(--color-text-muted);
+  }
+
+  .space-reveal.is-photo-phase .space-lead {
+    color: rgba(252, 249, 234, 0.82);
+  }
+
+  .space-reveal.is-photo-phase .eyebrow {
+    color: #F3D2B0;
+  }
+
+  .space-reveal.is-photo-phase .eyebrow::before {
+    background: currentColor;
+  }
+
+  .space-project-link {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.35rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--color-border);
+    max-width: 22rem;
+    color: inherit;
+  }
+
+  .space-reveal.is-photo-phase .space-project-link {
+    border-top-color: rgba(252, 249, 234, 0.22);
+  }
+
+  .space-project-meta {
+    font-size: 0.6875rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    opacity: 0.7;
+  }
+
+  .space-project-title {
+    font-family: var(--font-heading);
+    font-size: clamp(1.25rem, 2.5vw, 1.65rem);
+    font-weight: 400;
+    letter-spacing: -0.02em;
+  }
+
+  .space-project-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.35rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .space-project-link:hover .space-project-cta {
+    color: var(--color-primary-text);
+  }
+
+  .space-reveal.is-photo-phase .space-project-link:hover .space-project-cta {
+    color: #F3D2B0;
+  }
+
+  /* Reduced motion / no-js final state helpers */
+  :global(.reduce-motion) .space-photo,
+  :global(.reduce-motion) .space-copy {
+    opacity: 1;
+    transform: none;
+  }
+
+  :global(.reduce-motion) .space-photo {
+    clip-path: inset(0 0 0 0);
+  }
+
+  :global(.reduce-motion) .space-photo img {
+    transform: scale(1.04);
+  }
+
+  :global(.reduce-motion) .space-photo-veil {
+    opacity: 1;
+  }
+
+  :global(.reduce-motion) .space-plan {
+    opacity: 0.15;
+  }
+
+  :global(.reduce-motion) .space-labels li {
+    opacity: 0.9;
+    transform: none;
+  }
+
+  :global(.reduce-motion) .space-reveal {
+    background: var(--color-dark-surface);
+  }
+
+  :global(.reduce-motion) .space-copy {
+    color: var(--color-text-on-dark);
+  }
+
+  :global(.reduce-motion) .space-heading em {
+    color: #F3D2B0;
+  }
+
+  :global(.reduce-motion) .space-lead {
+    color: rgba(252, 249, 234, 0.82);
+  }
+
+  @media (max-width: 767px) {
+    .space-labels {
+      display: none;
+    }
+
+    .space-plan-svg {
+      max-height: 48svh;
+    }
+
+    .space-copy {
+      max-width: none;
+    }
+  }
+</style>

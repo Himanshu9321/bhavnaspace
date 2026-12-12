@@ -1,8 +1,8 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import Hero from '../components/Hero.astro';
+import SpaceReveal from '../components/SpaceReveal.astro';
 import ProjectCard from '../components/ProjectCard.astro';
-import ServiceCard from '../components/ServiceCard.astro';
 import Testimonial from '../components/Testimonial.astro';
 import { projects } from '../data/projects';
 import { services } from '../data/services';
@@ -10,8 +10,68 @@ import { testimonials } from '../data/testimonials';
 import { site, whatsappUrl as buildWhatsApp, whatsappMessages } from '../data/site';
 
 const primary = projects[0];
-const whatsappUrl = buildWhatsApp(whatsappMessages.project);
+const whatsappUrl = buildWhatsApp(whatsappMessages.consultation);
 const hasTestimonials = testimonials.length > 0;
+
+/** Process stages aligned with About page — factual studio methodology only. */
+const processStages = [
+  {
+    step: '01',
+    title: 'Discovery & Spatial Listening',
+    desc: 'We begin by studying daylight, structure, and your daily rituals — how you cook, rest, and gather.',
+  },
+  {
+    step: '02',
+    title: 'Concept & Material Direction',
+    desc: 'Spatial intentions become cohesive moodboards: timber, stone, plaster palettes, and furniture sketches.',
+  },
+  {
+    step: '03',
+    title: 'Detailed Architectural Joinery',
+    desc: 'Millimeter-precise drawings, cabinetry details, lighting layouts, and technical schedules.',
+  },
+  {
+    step: '04',
+    title: 'Execution & Tactile Styling',
+    desc: 'On-site craft oversight and the final layer of furniture, textiles, lighting, and ceramics.',
+  },
+];
+
+/** Pair services with existing photography for editorial layouts. */
+const serviceVisuals = [
+  { src: '/images/living-room-sunset-view.webp', alt: 'Residential living room with warm evening light' },
+  { src: '/images/arched-niche-sage-chair.jpg', alt: 'Arched niche illustrating spatial proportion' },
+  { src: '/images/living-room-boucle-armchair.jpg', alt: 'Bouclé armchair and custom living composition' },
+  { src: '/images/walnut-travertine-detail.jpg', alt: 'Walnut and travertine material pairing' },
+  { src: '/images/kalyan-kitchen-01.jpeg', alt: 'Kalyan kitchen craftsmanship and finishes' },
+];
+
+const materials = [
+  {
+    label: 'Natural wood',
+    caption: 'Grain, warmth, and quiet structure',
+    src: '/images/walnut-travertine-detail.jpg',
+    alt: 'Fluted walnut meeting honed travertine',
+  },
+  {
+    label: 'Stone',
+    caption: 'Honed surfaces that hold light',
+    src: '/images/kalyan-kitchen-02.jpeg',
+    alt: 'Stone countertop and cabinetry detail from Kalyan kitchen',
+  },
+  {
+    label: 'Texture',
+    caption: 'Plaster, fabric, and soft edges',
+    src: '/images/arched-niche-sage-chair.jpg',
+    alt: 'Limewash niche with sage chair and ceramic vessel',
+  },
+  {
+    label: 'Light',
+    caption: 'Atmosphere shaped by orientation',
+    src: '/images/living-room-sunset-view.webp',
+    alt: 'Living room bathed in sunset light',
+  },
+];
 ---
 
 <Layout
@@ -19,20 +79,22 @@ const hasTestimonials = testimonials.length > 0;
   description="Bhavna Space is an interior architecture and design studio in Mumbai creating bespoke residential spaces, tailored furniture, and thoughtful decor with quiet luxury and timeless materiality."
   preloadImage="/images/living-room-sunset-view.webp"
 >
-  <Hero projectsUrl="#work" aboutUrl="/about/" />
+  <Hero projectsUrl="#work" consultUrl="/contact/" />
 
-  <!-- Philosophy / About -->
+  <SpaceReveal />
+
+  <!-- Studio introduction -->
   <section class="section-pad theme-ivory" id="studio" aria-labelledby="studio-heading">
-    <div class="container philosophy">
-      <div class="philosophy-copy will-reveal">
-        <p class="eyebrow">Philosophy</p>
+    <div class="container studio">
+      <div class="studio-copy will-reveal">
+        <p class="eyebrow">The studio</p>
         <h2 id="studio-heading" class="section-heading-editorial">
           Designing for life,<br /><em>not just photography.</em>
         </h2>
-        <p class="philosophy-text">
+        <p class="studio-text">
           Based in Mumbai, Bhavna Space approaches interior architecture as a dialogue between inhabitant and space — natural light, quiet proportions, and honest materials.
         </p>
-        <p class="philosophy-text">
+        <p class="studio-text">
           From a custom kitchen to a complete home, every decision follows how you move, cook, rest, and gather.
         </p>
         <a href="/about/" class="btn-text-link">
@@ -41,8 +103,8 @@ const hasTestimonials = testimonials.length > 0;
         </a>
       </div>
 
-      <figure class="philosophy-media will-reveal">
-        <div class="philosophy-frame image-reveal mask-reveal">
+      <figure class="studio-media will-reveal">
+        <div class="studio-frame image-reveal mask-reveal">
           <img
             src="/images/arched-niche-sage-chair.jpg"
             alt="Arched ivory niche with sage chair and ceramic vessel"
@@ -57,7 +119,7 @@ const hasTestimonials = testimonials.length > 0;
     </div>
   </section>
 
-  <!-- Projects -->
+  <!-- Featured projects -->
   <section class="section-pad theme-cream" id="work" aria-labelledby="work-heading">
     <div class="container">
       <div class="section-head">
@@ -76,7 +138,7 @@ const hasTestimonials = testimonials.length > 0;
         </div>
       </div>
 
-      <div class="work-grid">
+      <div class="work-editorial">
         {projects.map((project, i) => (
           <ProjectCard project={project} featured={i === 0} />
         ))}
@@ -85,8 +147,9 @@ const hasTestimonials = testimonials.length > 0;
       {primary && (
         <div class="work-detail will-reveal">
           <div class="work-detail-copy">
-            <p class="work-kicker">Project № {primary.number} · {primary.year}</p>
+            <p class="work-kicker">Project № {primary.number} · {primary.year} · {primary.category}</p>
             <h3 class="work-detail-title">{primary.title}</h3>
+            <p class="work-detail-place">{primary.location}</p>
             <p class="work-detail-text">{primary.description}</p>
             <ul class="material-row">
               {primary.materials.map((m) => <li>{m}</li>)}
@@ -97,23 +160,39 @@ const hasTestimonials = testimonials.length > 0;
             </a>
           </div>
           <div class="work-detail-gallery">
-            <div class="image-reveal mask-reveal">
+            <div class="image-reveal mask-reveal work-shot work-shot--tall">
               <img
                 src={primary.images[1] || primary.images[0]}
-                alt="Kalyan kitchen galley with teal cabinetry"
+                alt={`${primary.title} — galley view`}
                 width="800"
-                height="600"
+                height="1000"
                 loading="lazy"
+                decoding="async"
               />
             </div>
-            <div class="image-reveal mask-reveal">
-              <img
-                src={primary.images[0]}
-                alt="Kalyan kitchen drawer storage detail"
-                width="800"
-                height="600"
-                loading="lazy"
-              />
+            <div class="work-detail-stack">
+              <div class="image-reveal mask-reveal work-shot">
+                <img
+                  src={primary.images[0]}
+                  alt={`${primary.title} — storage detail`}
+                  width="800"
+                  height="600"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
+              {primary.images[2] && (
+                <div class="image-reveal mask-reveal work-shot">
+                  <img
+                    src={primary.images[2]}
+                    alt={`${primary.title} — material close-up`}
+                    width="800"
+                    height="600"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -121,29 +200,55 @@ const hasTestimonials = testimonials.length > 0;
     </div>
   </section>
 
-  <!-- Material moment -->
-  <section class="material-band" aria-label="Material craftsmanship">
-    <div class="material-band-media" data-parallax-band>
-      <img
-        src="/images/walnut-travertine-detail.jpg"
-        alt="Fluted walnut meeting honed travertine"
-        width="1600"
-        height="900"
-        loading="lazy"
-      />
-    </div>
-    <div class="material-band-copy container will-reveal">
-      <p class="eyebrow eyebrow-on-dark">Materiality</p>
-      <h2 class="material-band-title">Good design <em>is felt.</em></h2>
-      <p>
-        Solid timber, honed stone, woven linen, and living metals — surfaces that age with the people who inhabit them.
-      </p>
-      <a href="/furniture/" class="btn btn-outline-light">Furniture &amp; materials</a>
+  <!-- Materials & craftsmanship -->
+  <section class="section-pad theme-ivory" id="materials" aria-labelledby="materials-heading">
+    <div class="container">
+      <div class="section-head">
+        <div class="will-reveal">
+          <p class="eyebrow">Craftsmanship</p>
+          <h2 id="materials-heading" class="section-heading-editorial">
+            Surfaces that <em>age with you.</em>
+          </h2>
+        </div>
+        <div class="section-head-aside will-reveal">
+          <p class="editorial-subhead">
+            Solid timber, honed stone, woven texture, and living light — materials chosen for how they feel in daily use.
+          </p>
+          <a href="/furniture/" class="btn-text-link">
+            <span>Furniture &amp; materials</span>
+            <span aria-hidden="true">→</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="materials-grid">
+        {materials.map((item, index) => (
+          <article
+            class="material-cell will-reveal"
+            style={`--stagger: ${index}`}
+          >
+            <div class="material-media image-reveal mask-reveal" data-material-media>
+              <img
+                src={item.src}
+                alt={item.alt}
+                width="900"
+                height="1100"
+                loading="lazy"
+                decoding="async"
+              />
+            </div>
+            <div class="material-meta">
+              <h3 class="material-label">{item.label}</h3>
+              <p class="material-caption">{item.caption}</p>
+            </div>
+          </article>
+        ))}
+      </div>
     </div>
   </section>
 
-  <!-- Services -->
-  <section class="section-pad theme-ivory" id="services" aria-labelledby="services-heading">
+  <!-- Services — editorial rows -->
+  <section class="section-pad theme-cream" id="services" aria-labelledby="services-heading">
     <div class="container">
       <div class="section-head">
         <div class="will-reveal">
@@ -163,15 +268,78 @@ const hasTestimonials = testimonials.length > 0;
         </div>
       </div>
 
-      <div class="services-stack">
-        {services.map((service, index) => (
-          <ServiceCard service={service} index={index} />
-        ))}
+      <div class="services-editorial">
+        {services.map((service, index) => {
+          const visual = serviceVisuals[index % serviceVisuals.length];
+          const reverse = index % 2 === 1;
+          return (
+            <article
+              class:list={['service-row', 'will-reveal', { 'is-reverse': reverse }]}
+              style={`--stagger: ${index}`}
+            >
+              <a href={service.href} class="service-row-media image-reveal mask-reveal" aria-hidden="true" tabindex="-1">
+                <img
+                  src={visual.src}
+                  alt=""
+                  width="1000"
+                  height="750"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </a>
+              <div class="service-row-copy">
+                <span class="service-row-no">{service.number}</span>
+                <h3 class="service-row-title">
+                  <a href={service.href}>{service.title}</a>
+                </h3>
+                <p class="service-row-desc">{service.description}</p>
+                <div class="service-row-foot">
+                  <span class="service-row-tag">{service.tag}</span>
+                  <a href={service.href} class="btn-text-link">
+                    <span>Learn more</span>
+                    <span aria-hidden="true">→</span>
+                  </a>
+                </div>
+              </div>
+            </article>
+          );
+        })}
       </div>
     </div>
   </section>
 
-  <!-- Lifestyle image break -->
+  <!-- Design process -->
+  <section class="section-pad theme-ivory" id="process" aria-labelledby="process-heading">
+    <div class="container">
+      <div class="section-head">
+        <div class="will-reveal">
+          <p class="eyebrow">Our process</p>
+          <h2 id="process-heading" class="section-heading-editorial">
+            A considered, <em>transparent journey.</em>
+          </h2>
+        </div>
+        <div class="section-head-aside will-reveal">
+          <p class="editorial-subhead">
+            Designing a home is an intimate journey. We work in structured phases with clear collaboration throughout.
+          </p>
+        </div>
+      </div>
+
+      <ol class="process-timeline">
+        {processStages.map((stage, index) => (
+          <li class="process-step will-reveal" style={`--stagger: ${index}`}>
+            <span class="process-step-no" aria-hidden="true">{stage.step}</span>
+            <div class="process-step-body">
+              <h3 class="process-step-title">{stage.title}</h3>
+              <p class="process-step-desc">{stage.desc}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- Furniture lifestyle break -->
   <section class="split-visual theme-sage" aria-label="Furniture and living">
     <div class="split-visual-media image-reveal mask-reveal will-reveal">
       <img
@@ -180,6 +348,7 @@ const hasTestimonials = testimonials.length > 0;
         width="1200"
         height="900"
         loading="lazy"
+        decoding="async"
       />
     </div>
     <div class="split-visual-copy will-reveal">
@@ -210,10 +379,22 @@ const hasTestimonials = testimonials.length > 0;
     </section>
   )}
 
-  <!-- Final CTA -->
-  <section class="final-cta theme-dark" id="contact-cta" aria-labelledby="cta-heading">
+  <!-- Final consultation CTA -->
+  <section class="final-cta" id="contact-cta" aria-labelledby="cta-heading">
+    <div class="final-cta-media" aria-hidden="true">
+      <img
+        src="/images/living-room-sunset-view.webp"
+        alt=""
+        width="1800"
+        height="1200"
+        loading="lazy"
+        decoding="async"
+        data-cta-parallax
+      />
+      <div class="final-cta-veil"></div>
+    </div>
     <div class="container final-cta-inner will-reveal">
-      <p class="eyebrow" style="color: #F3D2B0;">Start here</p>
+      <p class="eyebrow eyebrow-on-dark">Start here</p>
       <h2 id="cta-heading" class="final-cta-title">
         Tell us about<br /><em>your space.</em>
       </h2>
@@ -221,7 +402,7 @@ const hasTestimonials = testimonials.length > 0;
         Every project begins with a conversation. Share your home, timeline, and vision — or message us on WhatsApp.
       </p>
       <div class="final-cta-actions">
-        <a href="/contact/" class="btn btn-primary">Contact</a>
+        <a href="/contact/" class="btn btn-primary">Book a Consultation</a>
         <a href={whatsappUrl} class="btn btn-outline-light" target="_blank" rel="noreferrer noopener">WhatsApp</a>
       </div>
       <p class="final-cta-meta">{site.phone} · {site.email} · {site.city}</p>
@@ -230,13 +411,13 @@ const hasTestimonials = testimonials.length > 0;
 </Layout>
 
 <style>
-  .philosophy {
+  .studio {
     display: grid;
     gap: clamp(2.5rem, 6vw, 5rem);
     align-items: center;
   }
 
-  .philosophy-text {
+  .studio-text {
     margin: 0 0 1.1rem;
     max-width: 34rem;
     color: var(--color-text-muted);
@@ -244,13 +425,13 @@ const hasTestimonials = testimonials.length > 0;
     line-height: 1.75;
   }
 
-  .philosophy-frame {
+  .studio-frame {
     border-radius: var(--radius);
     aspect-ratio: 4 / 5;
     background: var(--color-surface-soft);
   }
 
-  .philosophy-media figcaption {
+  .studio-media figcaption {
     margin-top: 0.85rem;
     font-size: 0.75rem;
     letter-spacing: 0.08em;
@@ -271,7 +452,7 @@ const hasTestimonials = testimonials.length > 0;
     gap: 1.25rem;
   }
 
-  .work-grid {
+  .work-editorial {
     display: grid;
     gap: 2.5rem;
     margin-bottom: clamp(2.5rem, 5vw, 4rem);
@@ -280,7 +461,7 @@ const hasTestimonials = testimonials.length > 0;
   .work-detail {
     display: grid;
     gap: 2rem;
-    padding-top: 2rem;
+    padding-top: 2.5rem;
     border-top: 1px solid var(--color-border);
   }
 
@@ -293,10 +474,18 @@ const hasTestimonials = testimonials.length > 0;
   }
 
   .work-detail-title {
-    margin: 0 0 1rem;
+    margin: 0 0 0.4rem;
     font-family: var(--font-heading);
-    font-size: clamp(1.75rem, 3vw, 2.4rem);
+    font-size: clamp(1.85rem, 3.2vw, 2.6rem);
     font-weight: 400;
+  }
+
+  .work-detail-place {
+    margin: 0 0 1.1rem;
+    font-size: 0.8125rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-primary-text);
   }
 
   .work-detail-text {
@@ -315,7 +504,7 @@ const hasTestimonials = testimonials.length > 0;
   .material-row li {
     padding: 0.4rem 0.75rem;
     border: 1px solid var(--color-border);
-    border-radius: 999px;
+    border-radius: var(--radius);
     font-size: 0.75rem;
     color: var(--color-text-muted);
   }
@@ -325,64 +514,150 @@ const hasTestimonials = testimonials.length > 0;
     gap: 0.85rem;
   }
 
-  .work-detail-gallery .image-reveal {
+  .work-shot {
     border-radius: var(--radius);
     aspect-ratio: 4 / 3;
+    background: var(--color-surface-soft);
   }
 
-  .material-band {
-    position: relative;
-    min-height: clamp(28rem, 70vw, 36rem);
-    display: flex;
-    align-items: flex-end;
+  .work-shot--tall {
+    aspect-ratio: 3 / 4;
+  }
+
+  .work-detail-stack {
+    display: grid;
+    gap: 0.85rem;
+  }
+
+  .materials-grid {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  .material-media {
+    border-radius: var(--radius);
+    aspect-ratio: 4 / 5;
+    background: var(--color-surface-soft);
+    margin-bottom: 1rem;
     overflow: hidden;
-    color: var(--color-text-on-dark);
   }
 
-  .material-band-media {
-    position: absolute;
-    inset: 0;
-  }
-
-  .material-band-media img {
+  .material-media img {
+    height: 112%;
     width: 100%;
-    height: 120%;
     object-fit: cover;
   }
 
-  .material-band-media::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(180deg, rgba(31,30,27,0.15), rgba(31,30,27,0.78));
-  }
-
-  .material-band-copy {
-    position: relative;
-    z-index: 1;
-    padding-bottom: clamp(3rem, 8vw, 5rem);
-    max-width: 36rem;
-  }
-
-  .eyebrow-on-dark { color: #F3D2B0; }
-  .eyebrow-on-dark::before { background: currentColor; }
-
-  .material-band-title {
-    margin: 0 0 1rem;
+  .material-label {
+    margin: 0 0 0.35rem;
     font-family: var(--font-heading);
-    font-size: clamp(2.4rem, 5vw, 4rem);
-    font-weight: 300;
-    line-height: 1.05;
+    font-size: clamp(1.35rem, 2.4vw, 1.75rem);
+    font-weight: 400;
+    letter-spacing: -0.02em;
   }
 
-  .material-band-title em {
-    font-style: italic;
-    color: #F3D2B0;
+  .material-caption {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--color-text-muted);
   }
 
-  .material-band-copy p {
-    margin: 0 0 1.75rem;
-    color: rgba(252, 249, 234, 0.82);
+  .services-editorial {
+    display: grid;
+    gap: clamp(2.5rem, 6vw, 4.5rem);
+  }
+
+  .service-row {
+    display: grid;
+    gap: 1.5rem;
+    align-items: center;
+  }
+
+  .service-row-media {
+    display: block;
+    border-radius: var(--radius);
+    aspect-ratio: 4 / 3;
+    background: var(--color-surface-soft);
+  }
+
+  .service-row-no {
+    display: block;
+    margin-bottom: 0.75rem;
+    font-family: var(--font-heading);
+    font-size: 1.15rem;
+    color: var(--color-primary-text);
+  }
+
+  .service-row-title {
+    margin: 0 0 0.85rem;
+    font-family: var(--font-heading);
+    font-size: clamp(1.5rem, 3vw, 2.15rem);
+    font-weight: 400;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+  }
+
+  .service-row-title a:hover {
+    color: var(--color-primary-text);
+  }
+
+  .service-row-desc {
+    margin: 0 0 1.35rem;
+    max-width: 34rem;
+    color: var(--color-text-muted);
+    line-height: 1.7;
+  }
+
+  .service-row-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .service-row-tag {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-secondary-text);
+  }
+
+  .process-timeline {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .process-step {
+    display: grid;
+    grid-template-columns: 3.5rem 1fr;
+    gap: 1rem;
+    padding: 1.75rem 0;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .process-step-no {
+    font-family: var(--font-heading);
+    font-size: 1.25rem;
+    color: var(--color-primary-text);
+    padding-top: 0.15rem;
+  }
+
+  .process-step-title {
+    margin: 0 0 0.55rem;
+    font-family: var(--font-heading);
+    font-size: clamp(1.35rem, 2.5vw, 1.85rem);
+    font-weight: 400;
+    letter-spacing: -0.02em;
+  }
+
+  .process-step-desc {
+    margin: 0;
+    max-width: 40rem;
+    color: var(--color-text-muted);
     line-height: 1.7;
   }
 
@@ -411,12 +686,42 @@ const hasTestimonials = testimonials.length > 0;
   }
 
   .final-cta {
-    padding: clamp(5rem, 12vw, 9rem) 0;
+    position: relative;
+    min-height: clamp(28rem, 75vw, 40rem);
+    display: flex;
+    align-items: flex-end;
+    overflow: hidden;
+    color: var(--color-text-on-dark);
+    background: var(--color-dark-surface);
+  }
+
+  .final-cta-media {
+    position: absolute;
+    inset: 0;
+  }
+
+  .final-cta-media img {
+    width: 100%;
+    height: 120%;
+    object-fit: cover;
+  }
+
+  .final-cta-veil {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(31, 30, 27, 0.25), rgba(31, 30, 27, 0.82));
   }
 
   .final-cta-inner {
+    position: relative;
+    z-index: 1;
     max-width: 42rem;
+    padding-bottom: clamp(3.5rem, 9vw, 6rem);
+    padding-top: clamp(4rem, 10vw, 7rem);
   }
+
+  .eyebrow-on-dark { color: #F3D2B0; }
+  .eyebrow-on-dark::before { background: currentColor; }
 
   .final-cta-title {
     margin: 0 0 1.25rem;
@@ -434,7 +739,7 @@ const hasTestimonials = testimonials.length > 0;
 
   .final-cta-lead {
     margin: 0 0 2rem;
-    color: var(--color-text-on-dark-muted);
+    color: rgba(252, 249, 234, 0.82);
     max-width: 30rem;
     line-height: 1.7;
   }
@@ -449,11 +754,23 @@ const hasTestimonials = testimonials.length > 0;
   .final-cta-meta {
     margin: 0;
     font-size: 0.8125rem;
-    color: var(--color-text-on-dark-muted);
+    color: rgba(252, 249, 234, 0.65);
+  }
+
+  @media (min-width: 700px) {
+    .materials-grid {
+      grid-template-columns: 1fr 1fr;
+      gap: 1.75rem 1.5rem;
+    }
+
+    .materials-grid .material-cell:nth-child(2),
+    .materials-grid .material-cell:nth-child(4) {
+      margin-top: 2.5rem;
+    }
   }
 
   @media (min-width: 900px) {
-    .philosophy {
+    .studio {
       grid-template-columns: 1.05fr 0.95fr;
     }
 
@@ -463,13 +780,33 @@ const hasTestimonials = testimonials.length > 0;
     }
 
     .work-detail {
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: 0.95fr 1.05fr;
       gap: 3rem;
       align-items: start;
     }
 
     .work-detail-gallery {
       grid-template-columns: 1fr 1fr;
+      align-items: start;
+    }
+
+    .service-row {
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: clamp(2rem, 4vw, 4rem);
+    }
+
+    .service-row.is-reverse .service-row-media {
+      order: 2;
+    }
+
+    .service-row.is-reverse .service-row-copy {
+      order: 1;
+    }
+
+    .process-step {
+      grid-template-columns: 5rem 1fr;
+      gap: 2rem;
+      padding: 2rem 0;
     }
 
     .split-visual {
@@ -481,6 +818,22 @@ const hasTestimonials = testimonials.length > 0;
     .split-visual-media img {
       min-height: 100%;
       height: 100%;
+    }
+  }
+
+  @media (min-width: 1100px) {
+    .materials-grid {
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.25rem;
+    }
+
+    .materials-grid .material-cell:nth-child(2),
+    .materials-grid .material-cell:nth-child(4) {
+      margin-top: 3.5rem;
+    }
+
+    .materials-grid .material-cell:nth-child(odd) {
+      margin-top: 0;
     }
   }
 </style>

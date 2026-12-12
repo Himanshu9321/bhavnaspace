@@ -29,6 +29,7 @@ const { project, featured = false } = Astro.props;
         <span class="project-card-no">№ {project.number}</span>
         <span class="project-card-place">{project.location}</span>
       </div>
+      <p class="project-card-category">{project.category}</p>
       <h3 class="project-card-title">{project.title}</h3>
       <p class="project-card-excerpt">{project.excerpt}</p>
     </div>
@@ -94,13 +95,22 @@ const { project, featured = false } = Astro.props;
     color: var(--color-text-muted);
   }
 
+  .project-card-category {
+    margin: 0 0 0.45rem;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-primary-text);
+  }
+
   .project-card-title {
     margin: 0 0 0.55rem;
     font-family: var(--font-heading);
-    font-size: clamp(1.5rem, 2.8vw, 2rem);
+    font-size: clamp(1.65rem, 3vw, 2.35rem);
     font-weight: 400;
     letter-spacing: -0.02em;
-    line-height: 1.15;
+    line-height: 1.12;
   }
 
   .project-card-excerpt {

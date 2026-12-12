@@ -3,32 +3,34 @@ import { site } from '../data/site';
 
 interface Props {
   projectsUrl?: string;
-  aboutUrl?: string;
+  consultUrl?: string;
 }
 
 const {
-  projectsUrl = '/projects/',
-  aboutUrl = '/about/',
+  projectsUrl = '#work',
+  consultUrl = '/contact/',
 } = Astro.props;
 ---
 
 <section class="hero" id="hero" aria-label={`${site.name} hero`}>
   <div class="hero-media" data-hero-media>
-    <div class="hero-media-inner" data-hero-parallax>
-      <picture>
-        <source srcset="/images/living-room-sunset-view.webp" type="image/webp" />
-        <img
-          src="/images/living-room-sunset-view.png"
-          alt="Calm living room at sunset with curved ivory sofa and mountain lake view"
-          class="hero-img"
-          width="1800"
-          height="1200"
-          fetchpriority="high"
-          loading="eager"
-          decoding="sync"
-          data-hero-img
-        />
-      </picture>
+    <div class="hero-media-mask" data-hero-mask>
+      <div class="hero-media-inner" data-hero-parallax>
+        <picture>
+          <source srcset="/images/living-room-sunset-view.webp" type="image/webp" />
+          <img
+            src="/images/living-room-sunset-view.png"
+            alt="Calm living room at sunset with curved ivory sofa and mountain lake view"
+            class="hero-img"
+            width="1800"
+            height="1200"
+            fetchpriority="high"
+            loading="eager"
+            decoding="async"
+            data-hero-img
+          />
+        </picture>
+      </div>
     </div>
     <div class="hero-veil" aria-hidden="true"></div>
   </div>
@@ -36,24 +38,28 @@ const {
   <div class="hero-content container" data-hero-content>
     <p class="hero-brand" data-hero-brand>{site.name}</p>
     <h1 class="hero-title">
-      <span class="hero-line" data-hero-line>Spaces shaped</span>
-      <span class="hero-line hero-line--italic" data-hero-line><em>by how you live.</em></span>
+      <span class="hero-line" data-hero-line>
+        <span class="hero-line-inner">Spaces shaped</span>
+      </span>
+      <span class="hero-line hero-line--italic" data-hero-line>
+        <span class="hero-line-inner"><em>by how you live.</em></span>
+      </span>
     </h1>
     <p class="hero-lead" data-hero-lead>
       Residential interiors and bespoke furniture from Mumbai — quiet luxury, honest materials, lasting proportions.
     </p>
     <div class="hero-actions" data-hero-actions>
       <a href={projectsUrl} class="btn btn-primary">
-        <span>View Projects</span>
+        <span>Explore Projects</span>
         <span class="btn-icon" aria-hidden="true">→</span>
       </a>
-      <a href={aboutUrl} class="btn btn-outline-light hero-btn-ghost">
-        <span>Our Studio</span>
+      <a href={consultUrl} class="btn btn-outline-light hero-btn-ghost">
+        <span>Consultation</span>
       </a>
     </div>
   </div>
 
-  <a href="#studio" class="hero-scroll" aria-label="Scroll to studio introduction" data-hero-scroll>
+  <a href="#space-reveal" class="hero-scroll" aria-label="Scroll to architectural story" data-hero-scroll>
     <span>Scroll</span>
     <span class="hero-scroll-line" aria-hidden="true"></span>
   </a>
@@ -76,6 +82,14 @@ const {
     z-index: 0;
   }
 
+  .hero-media-mask {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    clip-path: inset(8% 8% 8% 8%);
+    will-change: clip-path;
+  }
+
   .hero-media-inner {
     width: 100%;
     height: 118%;
@@ -87,15 +101,16 @@ const {
     height: 100%;
     object-fit: cover;
     object-position: 50% 40%;
-    transform: scale(1.08);
+    transform: scale(1.12);
+    will-change: transform;
   }
 
   .hero-veil {
     position: absolute;
     inset: 0;
     background:
-      linear-gradient(180deg, rgba(31, 30, 27, 0.28) 0%, rgba(31, 30, 27, 0.15) 35%, rgba(31, 30, 27, 0.72) 100%),
-      linear-gradient(90deg, rgba(31, 30, 27, 0.45) 0%, transparent 55%);
+      linear-gradient(180deg, rgba(31, 30, 27, 0.32) 0%, rgba(31, 30, 27, 0.12) 38%, rgba(31, 30, 27, 0.78) 100%),
+      linear-gradient(90deg, rgba(31, 30, 27, 0.5) 0%, transparent 58%);
   }
 
   .hero-content {
@@ -109,7 +124,7 @@ const {
   .hero-brand {
     margin: 0 0 1.25rem;
     font-family: var(--font-heading);
-    font-size: clamp(1.75rem, 4.5vw, 2.75rem);
+    font-size: clamp(1.85rem, 4.5vw, 2.85rem);
     font-weight: 400;
     letter-spacing: -0.02em;
     color: var(--color-text-on-dark);
@@ -129,6 +144,10 @@ const {
   .hero-line {
     display: block;
     overflow: hidden;
+  }
+
+  .hero-line-inner {
+    display: block;
   }
 
   .hero-line--italic em {
@@ -182,6 +201,14 @@ const {
     height: 1px;
     background: currentColor;
     transform-origin: left center;
+  }
+
+  :global(.reduce-motion) .hero-media-mask {
+    clip-path: inset(0 0 0 0);
+  }
+
+  :global(.reduce-motion) .hero-img {
+    transform: scale(1.04);
   }
 
   @media (min-width: 768px) {

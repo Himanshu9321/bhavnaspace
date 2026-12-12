@@ -7,6 +7,8 @@ const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matc
 document.documentElement.classList.add('js-ready');
 if (reducedMotion) document.documentElement.classList.add('reduce-motion');
 
+const mm = gsap.matchMedia();
+
 // ─── Header ────────────────────────────────────────────────────────────────
 const header = document.querySelector<HTMLElement>('[data-header]');
 let lastY = 0;
@@ -108,64 +110,200 @@ menuButton?.addEventListener('click', () => (menuIsOpen ? closeMenu() : openMenu
 mobileLinks.forEach((link) => link.addEventListener('click', () => menuIsOpen && closeMenu()));
 mobileMenu?.setAttribute('inert', '');
 
+// ─── Page animations (scoped + cleaned up) ─────────────────────────────────
+const ctx = gsap.context(() => {
+  if (reducedMotion) {
+    prepareReducedMotionFinalStates();
+    return;
+  }
+
+  runHero();
+  runSpaceReveal();
+  runScrollReveals();
+  runParallaxBands();
+});
+
+function prepareReducedMotionFinalStates() {
+  const reveal = document.querySelector<HTMLElement>('[data-space-reveal]');
+  if (!reveal) return;
+  reveal.classList.add('is-photo-phase');
+  const paths = reveal.querySelectorAll<SVGPathElement>('[data-plan-path]');
+  paths.forEach((path) => {
+    path.style.strokeDasharray = 'none';
+    path.style.strokeDashoffset = '0';
+  });
+}
+
 // ─── Hero entrance ─────────────────────────────────────────────────────────
 function runHero() {
   const hero = document.querySelector('#hero');
-  if (!hero || reducedMotion) return;
+  if (!hero) return;
 
+  const mask = hero.querySelector<HTMLElement>('[data-hero-mask]');
   const img = hero.querySelector<HTMLElement>('[data-hero-img]');
   const brand = hero.querySelector('[data-hero-brand]');
-  const lines = hero.querySelectorAll('[data-hero-line]');
+  const lines = hero.querySelectorAll('.hero-line-inner');
   const lead = hero.querySelector('[data-hero-lead]');
   const actions = hero.querySelector('[data-hero-actions]');
   const scroll = hero.querySelector('[data-hero-scroll]');
 
-  const tl = gsap.timeline({ defaults: { ease: 'power2.out' } });
+  const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+
+  if (mask) {
+    tl.fromTo(
+      mask,
+      { clipPath: 'inset(12% 14% 12% 14%)' },
+      { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.55, ease: 'power3.inOut' },
+      0
+    );
+  }
 
   if (img) {
-    tl.fromTo(img, { scale: 1.14, opacity: 0.7 }, { scale: 1.08, opacity: 1, duration: 1.35 }, 0);
+    tl.fromTo(
+      img,
+      { scale: 1.18 },
+      { scale: 1.06, duration: 1.7, ease: 'power2.out' },
+      0
+    );
   }
-  if (brand) tl.fromTo(brand, { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7 }, 0.25);
+
+  if (brand) tl.fromTo(brand, { y: 28, opacity: 0 }, { y: 0, opacity: 1, duration: 0.75 }, 0.35);
+
   lines.forEach((line, i) => {
-    tl.fromTo(line, { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.75 }, 0.35 + i * 0.12);
+    tl.fromTo(line, { yPercent: 110 }, { yPercent: 0, duration: 0.9, ease: 'power3.out' }, 0.45 + i * 0.12);
   });
-  if (lead) tl.fromTo(lead, { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.65 }, 0.7);
-  if (actions) tl.fromTo(actions, { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6 }, 0.85);
+
+  if (lead) tl.fromTo(lead, { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7 }, 0.85);
+  if (actions) tl.fromTo(actions, { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: 0.65 }, 1);
+
   if (scroll) {
-    tl.fromTo(scroll, { opacity: 0 }, { opacity: 1, duration: 0.5 }, 1.05);
+    tl.fromTo(scroll, { opacity: 0 }, { opacity: 1, duration: 0.5 }, 1.2);
     const line = scroll.querySelector('.hero-scroll-line');
     if (line) {
       gsap.fromTo(
         line,
         { scaleX: 0 },
-        { scaleX: 1, duration: 1.2, ease: 'power2.inOut', repeat: -1, yoyo: true, delay: 1.2 }
+        { scaleX: 1, duration: 1.25, ease: 'power2.inOut', repeat: -1, yoyo: true, delay: 1.35 }
       );
     }
   }
 
-  // Desktop parallax
-  if (window.matchMedia('(min-width: 768px)').matches) {
+  mm.add('(min-width: 768px)', () => {
     const parallaxTarget = hero.querySelector('[data-hero-parallax]');
-    if (parallaxTarget) {
-      gsap.to(parallaxTarget, {
-        yPercent: 18,
-        ease: 'none',
-        scrollTrigger: {
-          trigger: hero,
-          start: 'top top',
-          end: 'bottom top',
-          scrub: true,
-        },
-      });
-    }
-  }
+    if (!parallaxTarget) return;
+    gsap.to(parallaxTarget, {
+      yPercent: 16,
+      ease: 'none',
+      scrollTrigger: {
+        trigger: hero,
+        start: 'top top',
+        end: 'bottom top',
+        scrub: true,
+      },
+    });
+  });
 }
 
-runHero();
+// ─── Signature: The Space Comes to Life ────────────────────────────────────
+function runSpaceReveal() {
+  const section = document.querySelector<HTMLElement>('[data-space-reveal]');
+  if (!section) return;
+
+  const sticky = section.querySelector<HTMLElement>('[data-space-sticky]');
+  const plan = section.querySelector<HTMLElement>('[data-space-plan]');
+  const planCaption = section.querySelector<HTMLElement>('[data-space-plan-caption]');
+  const photo = section.querySelector<HTMLElement>('[data-space-photo]');
+  const photoImg = section.querySelector<HTMLElement>('[data-space-photo-img]');
+  const veil = section.querySelector<HTMLElement>('.space-photo-veil');
+  const labels = section.querySelectorAll<HTMLElement>('[data-space-label]');
+  const copy = section.querySelector<HTMLElement>('[data-space-copy]');
+  const paths = Array.from(section.querySelectorAll<SVGGeometryElement>('[data-plan-path]'));
+
+  paths.forEach((path) => {
+    const length = path.getTotalLength();
+    gsap.set(path, {
+      strokeDasharray: length,
+      strokeDashoffset: length,
+    });
+  });
+
+  gsap.set(photo, { clipPath: 'inset(50% 50% 50% 50%)' });
+  gsap.set(photoImg, { scale: 1.14 });
+  gsap.set(veil, { opacity: 0 });
+  gsap.set(labels, { opacity: 0, y: 10 });
+  gsap.set(copy, { opacity: 0, y: 28 });
+  if (planCaption) gsap.set(planCaption, { opacity: 0.85 });
+
+  const isDesktop = window.matchMedia('(min-width: 768px)').matches;
+
+  const tl = gsap.timeline({
+    defaults: { ease: 'none' },
+    scrollTrigger: {
+      trigger: section,
+      start: 'top top',
+      end: isDesktop ? '+=220%' : '+=140%',
+      scrub: 0.65,
+      pin: sticky,
+      anticipatePin: 1,
+      invalidateOnRefresh: true,
+      onUpdate: (self) => {
+        if (self.progress > 0.42) section.classList.add('is-photo-phase');
+        else section.classList.remove('is-photo-phase');
+      },
+    },
+  });
+
+  // 1. Draw architectural lines
+  tl.to(paths, {
+    strokeDashoffset: 0,
+    duration: 1.2,
+    stagger: 0.05,
+    ease: 'power1.inOut',
+  });
+
+  // 2. Soften plan as photo begins
+  tl.to(plan, { opacity: 0.2, duration: 0.45 }, 1.05);
+  if (planCaption) tl.to(planCaption, { opacity: 0, duration: 0.3 }, 1.1);
+
+  // 3. Clip-path photograph reveal
+  tl.to(
+    photo,
+    {
+      clipPath: 'inset(0% 0% 0% 0%)',
+      duration: 1.1,
+      ease: 'power2.inOut',
+    },
+    1.15
+  );
+
+  tl.to(photoImg, { scale: 1.04, duration: 1.4, ease: 'power1.out' }, 1.15);
+  tl.to(veil, { opacity: 1, duration: 0.6 }, 1.35);
+
+  // 4. Material labels (desktop)
+  if (labels.length && isDesktop) {
+    tl.to(
+      labels,
+      { opacity: 0.95, y: 0, duration: 0.45, stagger: 0.08, ease: 'power2.out' },
+      1.75
+    );
+  }
+
+  // 5. Editorial copy + project link
+  tl.to(copy, { opacity: 1, y: 0, duration: 0.55, ease: 'power2.out' }, 1.85);
+
+  // 6. Gentle depth settle
+  tl.to(photoImg, { scale: 1.02, duration: 0.8, ease: 'none' }, 2.2);
+
+  // Fade plan fully once photo owns the frame
+  tl.to(plan, { opacity: 0, duration: 0.4 }, 1.6);
+}
 
 // ─── Scroll reveals ────────────────────────────────────────────────────────
-if (!reducedMotion) {
+function runScrollReveals() {
   gsap.utils.toArray<HTMLElement>('.will-reveal, .reveal-up').forEach((el) => {
+    // Skip elements inside the pinned space-reveal (handled by its timeline)
+    if (el.closest('[data-space-reveal]')) return;
+
     const stagger = Number(getComputedStyle(el).getPropertyValue('--stagger')) || 0;
     gsap.fromTo(
       el,
@@ -173,7 +311,7 @@ if (!reducedMotion) {
       {
         y: 0,
         opacity: 1,
-        duration: 0.7,
+        duration: 0.75,
         delay: Math.min(stagger * 0.08, 0.45),
         ease: 'power2.out',
         scrollTrigger: {
@@ -186,9 +324,11 @@ if (!reducedMotion) {
   });
 
   gsap.utils.toArray<HTMLElement>('.mask-reveal').forEach((el) => {
+    if (el.closest('[data-space-reveal]') || el.closest('#hero')) return;
+
     gsap.fromTo(
       el,
-      { clipPath: 'inset(12% 12% 12% 12%)' },
+      { clipPath: 'inset(10% 10% 10% 10%)' },
       {
         clipPath: 'inset(0% 0% 0% 0%)',
         duration: 1.05,
@@ -203,6 +343,8 @@ if (!reducedMotion) {
   });
 
   gsap.utils.toArray<HTMLElement>('.image-reveal img').forEach((img) => {
+    if (img.closest('[data-space-reveal]') || img.closest('#hero') || img.closest('.final-cta')) return;
+
     gsap.fromTo(
       img,
       { scale: 1.08 },
@@ -218,20 +360,46 @@ if (!reducedMotion) {
       }
     );
   });
+}
 
-  const band = document.querySelector('[data-parallax-band] img');
-  if (band && window.matchMedia('(min-width: 768px)').matches) {
-    gsap.to(band, {
-      yPercent: 12,
-      ease: 'none',
-      scrollTrigger: {
-        trigger: '.material-band',
-        start: 'top bottom',
-        end: 'bottom top',
-        scrub: true,
-      },
+// ─── Soft parallax (desktop only) ──────────────────────────────────────────
+function runParallaxBands() {
+  mm.add('(min-width: 768px)', () => {
+    const ctaImg = document.querySelector<HTMLElement>('[data-cta-parallax]');
+    if (ctaImg) {
+      gsap.to(ctaImg, {
+        yPercent: 10,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: '.final-cta',
+          start: 'top bottom',
+          end: 'bottom top',
+          scrub: true,
+        },
+      });
+    }
+
+    gsap.utils.toArray<HTMLElement>('[data-material-media] img').forEach((img) => {
+      gsap.to(img, {
+        yPercent: 8,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: img.parentElement,
+          start: 'top bottom',
+          end: 'bottom top',
+          scrub: true,
+        },
+      });
     });
-  }
+  });
+}
 
-  window.addEventListener('load', () => ScrollTrigger.refresh());
+window.addEventListener('load', () => ScrollTrigger.refresh());
+
+// Expose cleanup for HMR / future SPA use
+if (import.meta.hot) {
+  import.meta.hot.dispose(() => {
+    ctx.revert();
+    mm.revert();
+  });
 }

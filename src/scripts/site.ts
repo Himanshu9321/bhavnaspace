@@ -235,19 +235,24 @@ function runSpaceReveal() {
   if (planCaption) gsap.set(planCaption, { opacity: 0.85 });
 
   const isDesktop = window.matchMedia('(min-width: 768px)').matches;
+  // Mobile: longer plan hold so architectural lines stay readable before photo
+  const drawDur = isDesktop ? 1.2 : 1.45;
+  const photoAt = isDesktop ? 1.15 : 1.85;
+  const copyAt = isDesktop ? 1.85 : 2.35;
 
   const tl = gsap.timeline({
     defaults: { ease: 'none' },
     scrollTrigger: {
       trigger: section,
       start: 'top top',
-      end: isDesktop ? '+=220%' : '+=140%',
+      end: isDesktop ? '+=220%' : '+=170%',
       scrub: 0.65,
       pin: sticky,
       anticipatePin: 1,
       invalidateOnRefresh: true,
       onUpdate: (self) => {
-        if (self.progress > 0.42) section.classList.add('is-photo-phase');
+        const threshold = isDesktop ? 0.42 : 0.48;
+        if (self.progress > threshold) section.classList.add('is-photo-phase');
         else section.classList.remove('is-photo-phase');
       },
     },
@@ -256,14 +261,17 @@ function runSpaceReveal() {
   // 1. Draw architectural lines
   tl.to(paths, {
     strokeDashoffset: 0,
-    duration: 1.2,
-    stagger: 0.05,
+    duration: drawDur,
+    stagger: isDesktop ? 0.05 : 0.07,
     ease: 'power1.inOut',
   });
 
+  // Brief hold on the completed plan (stronger on mobile)
+  tl.to({}, { duration: isDesktop ? 0.15 : 0.45 });
+
   // 2. Soften plan as photo begins
-  tl.to(plan, { opacity: 0.2, duration: 0.45 }, 1.05);
-  if (planCaption) tl.to(planCaption, { opacity: 0, duration: 0.3 }, 1.1);
+  tl.to(plan, { opacity: 0.18, duration: 0.5 }, photoAt - 0.1);
+  if (planCaption) tl.to(planCaption, { opacity: 0, duration: 0.3 }, photoAt - 0.05);
 
   // 3. Clip-path photograph reveal
   tl.to(
@@ -273,29 +281,29 @@ function runSpaceReveal() {
       duration: 1.1,
       ease: 'power2.inOut',
     },
-    1.15
+    photoAt
   );
 
-  tl.to(photoImg, { scale: 1.04, duration: 1.4, ease: 'power1.out' }, 1.15);
-  tl.to(veil, { opacity: 1, duration: 0.6 }, 1.35);
+  tl.to(photoImg, { scale: 1.04, duration: 1.4, ease: 'power1.out' }, photoAt);
+  tl.to(veil, { opacity: 1, duration: 0.6 }, photoAt + 0.2);
 
   // 4. Material labels (desktop)
   if (labels.length && isDesktop) {
     tl.to(
       labels,
       { opacity: 0.95, y: 0, duration: 0.45, stagger: 0.08, ease: 'power2.out' },
-      1.75
+      photoAt + 0.6
     );
   }
 
   // 5. Editorial copy + project link
-  tl.to(copy, { opacity: 1, y: 0, duration: 0.55, ease: 'power2.out' }, 1.85);
+  tl.to(copy, { opacity: 1, y: 0, duration: 0.55, ease: 'power2.out' }, copyAt);
 
   // 6. Gentle depth settle
-  tl.to(photoImg, { scale: 1.02, duration: 0.8, ease: 'none' }, 2.2);
+  tl.to(photoImg, { scale: 1.02, duration: 0.8, ease: 'none' }, copyAt + 0.35);
 
   // Fade plan fully once photo owns the frame
-  tl.to(plan, { opacity: 0, duration: 0.4 }, 1.6);
+  tl.to(plan, { opacity: 0, duration: 0.4 }, photoAt + 0.45);
 }
 
 // ─── Scroll reveals ────────────────────────────────────────────────────────

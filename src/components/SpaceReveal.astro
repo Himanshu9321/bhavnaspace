@@ -28,59 +28,54 @@ const revealAlt = featured
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
           role="presentation"
+          vector-effect="non-scaling-stroke"
         >
           <!-- Outer walls -->
           <path
-            class="plan-stroke"
+            class="plan-stroke plan-wall"
             data-plan-path
             d="M80 60 H720 V460 H80 Z"
-            stroke-width="1.5"
           />
           <!-- Living / dining partition -->
           <path
-            class="plan-stroke"
+            class="plan-stroke plan-wall"
             data-plan-path
             d="M80 260 H380"
-            stroke-width="1.25"
           />
           <!-- Kitchen block -->
           <path
-            class="plan-stroke"
+            class="plan-stroke plan-wall"
             data-plan-path
             d="M380 60 V280 H720"
-            stroke-width="1.25"
           />
           <!-- Island -->
           <path
-            class="plan-stroke"
+            class="plan-stroke plan-inner"
             data-plan-path
             d="M460 140 H640 V220 H460 Z"
-            stroke-width="1.1"
           />
           <!-- Bedroom -->
           <path
-            class="plan-stroke"
+            class="plan-stroke plan-wall"
             data-plan-path
             d="M80 260 V460 M80 360 H260"
-            stroke-width="1.25"
           />
           <!-- Bath niche -->
           <path
-            class="plan-stroke"
+            class="plan-stroke plan-inner"
             data-plan-path
             d="M260 360 H380 V460"
-            stroke-width="1.1"
           />
           <!-- Window ticks — living -->
-          <path class="plan-stroke plan-accent" data-plan-path d="M160 60 V48 M220 60 V48 M280 60 V48" stroke-width="1.5" />
+          <path class="plan-stroke plan-accent" data-plan-path d="M160 60 V44 M220 60 V44 M280 60 V44" />
           <!-- Window ticks — kitchen -->
-          <path class="plan-stroke plan-accent" data-plan-path d="M720 120 H732 M720 180 H732 M720 240 H732" stroke-width="1.5" />
-          <!-- Door swings (arcs as polylines) -->
-          <path class="plan-stroke plan-soft" data-plan-path d="M380 300 Q420 300 420 340" stroke-width="1" />
-          <path class="plan-stroke plan-soft" data-plan-path d="M260 400 Q290 400 290 430" stroke-width="1" />
+          <path class="plan-stroke plan-accent" data-plan-path d="M720 120 H736 M720 180 H736 M720 240 H736" />
+          <!-- Door swings -->
+          <path class="plan-stroke plan-soft" data-plan-path d="M380 300 Q425 300 425 345" />
+          <path class="plan-stroke plan-soft" data-plan-path d="M260 400 Q295 400 295 435" />
           <!-- Furniture suggestions -->
-          <path class="plan-stroke plan-soft" data-plan-path d="M140 120 H300 V200 H140 Z" stroke-width="0.9" />
-          <path class="plan-stroke plan-soft" data-plan-path d="M160 320 H240 V420 H160 Z" stroke-width="0.9" />
+          <path class="plan-stroke plan-soft" data-plan-path d="M140 120 H300 V200 H140 Z" />
+          <path class="plan-stroke plan-soft" data-plan-path d="M160 320 H240 V420 H160 Z" />
         </svg>
 
         <p class="space-plan-caption" data-space-plan-caption>Spatial composition</p>
@@ -155,6 +150,11 @@ const revealAlt = featured
   }
 
   .space-plan {
+    --plan-wall: 2px;
+    --plan-inner: 1.6px;
+    --plan-soft: 1.25px;
+    --plan-accent: 2.25px;
+
     position: absolute;
     inset: 0;
     display: grid;
@@ -168,23 +168,36 @@ const revealAlt = featured
     width: min(92vw, 880px);
     height: auto;
     max-height: 62svh;
+    overflow: visible;
   }
 
   .plan-stroke {
-    stroke: var(--color-text);
+    stroke: #2B2A26;
     stroke-linecap: square;
     stroke-linejoin: miter;
     fill: none;
-    opacity: 0.55;
+    opacity: 0.88;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .plan-wall {
+    stroke-width: var(--plan-wall);
+  }
+
+  .plan-inner {
+    stroke-width: var(--plan-inner);
+    opacity: 0.78;
   }
 
   .plan-accent {
     stroke: var(--color-primary-text);
-    opacity: 0.85;
+    stroke-width: var(--plan-accent);
+    opacity: 1;
   }
 
   .plan-soft {
-    opacity: 0.32;
+    stroke-width: var(--plan-soft);
+    opacity: 0.55;
   }
 
   .space-plan-caption {
@@ -406,12 +419,60 @@ const revealAlt = featured
       display: none;
     }
 
+    .space-plan {
+      /* Heavier strokes so hairlines stay readable on small screens */
+      --plan-wall: 2.75px;
+      --plan-inner: 2.25px;
+      --plan-soft: 1.75px;
+      --plan-accent: 3px;
+      place-items: center;
+      align-content: start;
+      padding-top: clamp(4.5rem, 14vw, 6rem);
+      padding-bottom: 38svh;
+    }
+
     .space-plan-svg {
-      max-height: 48svh;
+      width: min(96vw, 560px);
+      max-height: none;
+      height: auto;
+      margin-inline: auto;
+      display: block;
+    }
+
+    .plan-stroke {
+      opacity: 1;
+    }
+
+    .plan-inner {
+      opacity: 0.9;
+    }
+
+    .plan-soft {
+      opacity: 0.7;
+    }
+
+    .space-plan-caption {
+      bottom: auto;
+      top: clamp(1.1rem, 3.5vw, 1.6rem);
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.625rem;
+      letter-spacing: 0.18em;
+      color: var(--color-primary-text);
     }
 
     .space-copy {
       max-width: none;
+      padding-bottom: max(1.75rem, env(safe-area-inset-bottom));
+    }
+
+    .space-heading {
+      font-size: clamp(2.1rem, 9vw, 2.8rem);
+    }
+
+    .space-lead {
+      font-size: 0.95rem;
+      margin-bottom: 1.25rem;
     }
   }
 </style>

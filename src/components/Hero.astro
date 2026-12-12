@@ -216,18 +216,30 @@ const {
   }
 
   @media (max-width: 767px) {
+    .hero {
+      min-height: 100svh;
+      min-height: 100dvh;
+    }
+
     .hero-media-mask {
       clip-path: inset(0 0 0 0);
     }
 
+    .hero-img {
+      object-position: 58% 35%;
+      transform: scale(1.06);
+    }
+
     .hero-veil {
+      /* Keep the photo readable behind copy — avoid a hard mid-screen cut */
       background:
         linear-gradient(
           180deg,
-          rgba(31, 30, 27, 0.45) 0%,
-          rgba(31, 30, 27, 0.18) 32%,
-          rgba(31, 30, 27, 0.55) 58%,
-          rgba(31, 30, 27, 0.88) 100%
+          rgba(31, 30, 27, 0.42) 0%,
+          rgba(31, 30, 27, 0.12) 28%,
+          rgba(31, 30, 27, 0.28) 48%,
+          rgba(31, 30, 27, 0.62) 72%,
+          rgba(31, 30, 27, 0.86) 100%
         );
     }
 
@@ -260,7 +272,7 @@ const {
       flex-direction: column;
       align-items: stretch;
       gap: 0.65rem;
-      padding-right: 4.5rem; /* leave room for WhatsApp icon */
+      max-width: calc(100% - 4.25rem); /* clear WhatsApp FAB */
     }
 
     .hero-actions .btn {

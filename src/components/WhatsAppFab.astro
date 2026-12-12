@@ -126,10 +126,26 @@ const href = whatsappUrl(whatsappMessages.freeQuote);
     }
   }
 
-  @media (min-width: 480px) {
+  /* Icon-only on phones so it doesn't cover hero CTAs */
+  @media (min-width: 768px) {
     .wa-fab-label {
       display: inline-flex;
       align-items: center;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .wa-fab {
+      right: max(0.85rem, env(safe-area-inset-right));
+      bottom: max(0.85rem, env(safe-area-inset-bottom));
+    }
+
+    .wa-fab-btn,
+    .wa-fab-pulse {
+      width: 52px;
+      height: 52px;
+      min-width: 52px;
+      min-height: 52px;
     }
   }
 

@@ -251,9 +251,10 @@ function runSpaceReveal() {
       anticipatePin: 1,
       invalidateOnRefresh: true,
       onUpdate: (self) => {
-        const threshold = isDesktop ? 0.42 : 0.48;
-        if (self.progress > threshold) section.classList.add('is-photo-phase');
-        else section.classList.remove('is-photo-phase');
+        const photoThreshold = isDesktop ? 0.42 : 0.48;
+        const planDoneThreshold = isDesktop ? 0.58 : 0.62;
+        section.classList.toggle('is-photo-phase', self.progress > photoThreshold);
+        section.classList.toggle('is-plan-done', self.progress > planDoneThreshold);
       },
     },
   });
@@ -269,11 +270,11 @@ function runSpaceReveal() {
   // Brief hold on the completed plan (stronger on mobile)
   tl.to({}, { duration: isDesktop ? 0.15 : 0.45 });
 
-  // 2. Soften plan as photo begins
-  tl.to(plan, { opacity: 0.18, duration: 0.5 }, photoAt - 0.1);
-  if (planCaption) tl.to(planCaption, { opacity: 0, duration: 0.3 }, photoAt - 0.05);
+  // 2. Fade plan out as photo takes over (photo sits above plan in z-order)
+  if (planCaption) tl.to(planCaption, { opacity: 0, duration: 0.25 }, photoAt - 0.05);
+  tl.to(plan, { opacity: 0, duration: 0.35, ease: 'power1.in' }, photoAt);
 
-  // 3. Clip-path photograph reveal
+  // 3. Clip-path photograph reveal — covers the lines cleanly
   tl.to(
     photo,
     {
@@ -301,9 +302,6 @@ function runSpaceReveal() {
 
   // 6. Gentle depth settle
   tl.to(photoImg, { scale: 1.02, duration: 0.8, ease: 'none' }, copyAt + 0.35);
-
-  // Fade plan fully once photo owns the frame
-  tl.to(plan, { opacity: 0, duration: 0.4 }, photoAt + 0.45);
 }
 
 // ─── Scroll reveals ────────────────────────────────────────────────────────

@@ -132,6 +132,8 @@ const revealAlt = featured
     position: relative;
     background: var(--color-background);
     color: var(--color-text);
+    overflow: clip;
+    isolation: isolate;
   }
 
   .space-reveal-sticky {
@@ -139,6 +141,7 @@ const revealAlt = featured
     min-height: 100svh;
     display: flex;
     align-items: stretch;
+    overflow: hidden;
   }
 
   .space-reveal-canvas {
@@ -147,6 +150,7 @@ const revealAlt = featured
     min-height: 100svh;
     overflow: hidden;
     background: var(--color-background);
+    isolation: isolate;
   }
 
   .space-plan {
@@ -159,7 +163,8 @@ const revealAlt = featured
     inset: 0;
     display: grid;
     place-items: center;
-    z-index: 2;
+    /* Below the photo so the image reveal covers the lines — no overlap */
+    z-index: 1;
     padding: var(--space-gutter);
     pointer-events: none;
   }
@@ -215,9 +220,14 @@ const revealAlt = featured
   .space-photo {
     position: absolute;
     inset: 0;
-    z-index: 1;
+    z-index: 2;
     clip-path: inset(50% 50% 50% 50%);
     will-change: clip-path;
+  }
+
+  /* After photo fully owns the frame, keep plan out of the paint order */
+  .space-reveal.is-plan-done .space-plan {
+    visibility: hidden;
   }
 
   .space-photo img {
